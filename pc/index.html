@@ -105,7 +105,7 @@
     #druck .dk img{width:64px;height:64px;}
     #druck .dk small{display:block;font:600 11px 'Montserrat','Segoe UI',sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#666;}
     #druck h1{font:800 30px 'Montserrat','Segoe UI',sans-serif;margin:2px 0 0;}
-    #druck .dinfo{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin:18px 0;}
+    #druck .dinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:18px 0;}
     #druck dt{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#777;}
     #druck dd{margin:3px 0 0;font-weight:700;font-size:15px;}
     #druck .dnotiz{border-left:3px solid var(--red);background:#f4f4f4;padding:10px 14px;margin:0 0 6px;}
@@ -148,11 +148,9 @@
     #druck .hin{margin:4px 0 0;font-size:10px;color:#666;font-style:italic;}
   }
 
-  .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;}
-  .ocard{display:flex;flex-direction:column;gap:9px;text-align:left;padding:16px 18px;border-left:4px solid var(--border);font-family:'Inter','Segoe UI',sans-serif;}
-  .ocard.bestellt,.ocard.teil{border-left-color:var(--amber);} .ocard.geliefert{border-left-color:#3d6b3d;}
-  .otop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;} .otop b{font:700 16px 'Montserrat','Segoe UI',sans-serif;}
-  .ometa,.ofoot{color:var(--muted);font-size:12px;} .ofoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .orow{display:grid;grid-template-columns:minmax(0,2fr) 140px minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1.5fr);gap:6px 16px;align-items:center;width:100%;text-align:left;padding:12px 16px;margin-bottom:8px;border-left:4px solid var(--border);font-family:'Inter','Segoe UI',sans-serif;}
+  .orow>span{min-width:0;} .orow b{font:700 15px 'Montserrat','Segoe UI',sans-serif;} .orow small{display:block;color:var(--muted);font-size:12px;margin-top:3px;}
+  .orow.bestellt,.orow.teil{border-left-color:var(--amber);} .orow.geliefert{border-left-color:#3d6b3d;}
   .bar{display:block;height:6px;border-radius:99px;background:#2c2c2c;overflow:hidden;} .bar i{display:block;height:100%;background:var(--amber);}
   .bar.fertig i{background:#86c986;}
   .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 18px;}
@@ -176,7 +174,7 @@
     .head .actions input,.head .actions select{width:100%;min-height:44px;} .head .actions button{flex:1;}
     button,.chip{min-height:44px;} .oname{width:100%;font-size:19px;}
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .stats{gap:26px;} .stats b{font-size:40px;}
-    .ogrid{grid-template-columns:minmax(0,1fr);} .facts{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .orow{grid-template-columns:minmax(0,1fr) auto;} .orow>span:nth-child(n+3){grid-column:1/-1;} .facts{grid-template-columns:repeat(2,minmax(0,1fr));}
     .table-wrap.o{border:0;overflow:visible;}
     table.otab,table.otab tbody{display:block;width:100%;} table.otab thead{display:none;}
     table.otab tr{display:grid;gap:6px 10px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;background:var(--card);}
@@ -199,6 +197,7 @@
     table.ptab td input,table.ptab td select{min-height:40px;border-color:var(--border);}
     table.ptab tr.sep{display:block;margin:16px 0 8px;} table.ptab tr.sep td,table.ptab td.empty{display:block;width:auto;}
   }
+  .teilnahme{margin:0 0 14px;} .teilnahme summary{cursor:pointer;color:var(--muted);font-size:13px;margin-bottom:10px;}
   .notiz{display:block;max-width:980px;margin:0 0 18px;font-size:12px;color:var(--muted);}
   .notiz textarea{display:block;width:100%;margin-top:4px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;font:inherit;font-size:13px;resize:vertical;}
   .notiz textarea:focus-visible{outline:2px solid var(--red);outline-offset:1px;}
@@ -389,7 +388,9 @@ function summe(o,rows){
 }
 const summeText=(o,rows)=>summe(o,rows).map(([g,n])=>`${esc(g)} × ${n}`).join(' · ');
 
-let oFilter='alle';
+let oFilter='alle',oTeam='';
+const zset=(z,k,v)=>{z[k]=v;z.u=Date.now();};
+const fertig=(o,id)=>!!o.fertig?.[id]?.ok;
 const FILTER=[['alle','Alle'],['entwurf','Entwurf'],['unterwegs','Unterwegs'],['geliefert','Geliefert']];
 const passt=(o,f)=>f==='alle'||(f==='unterwegs'?o.status==='bestellt'||o.status==='teil':o.status===f);
 const teamNamen=o=>o.liste?[...new Set(o.liste.map(z=>z.team))]:state.teams.filter(t=>o.teams.includes(t.id)).map(t=>t.name);
@@ -398,14 +399,15 @@ const ueberfaellig=o=>!!o.erwartet&&(o.status==='bestellt'||o.status==='teil')&&
 
 function renderOrders(){
   const os=orders(),sicht=[...os].reverse().filter(o=>passt(o,oFilter));
-  const karte=o=>{
-    const a=aktiv(o),fix=!!o.liste,g=gelAnz(o),pct=fix&&a.length?Math.round(g/a.length*100):0;
-    return `<button class="ocard ${o.status}" data-order="${esc(o.id)}">
-      <span class="otop"><b>${esc(o.name)}</b><span class="badge ${o.status}">${STATUS[o.status]}</span></span>
-      <span class="ometa">${esc(ART[o.artikel])} · ${a.length} Stück · ${esc(teamNamen(o).join(', ')||'kein Team')}</span>
-      ${fix?`<span class="bar${g===a.length?' fertig':''}"><i style="width:${pct}%"></i></span>
-      <span class="ofoot"><span>${g} / ${a.length} geliefert</span><span>${o.liste.filter(z=>z.aus).length} ausgegeben</span></span>`:''}
-      <span class="ofoot"><span>Angelegt ${datumAT(o.angelegt)}${o.bestellt?` · bestellt ${datumAT(o.bestellt)}`:''}</span>${o.erwartet&&o.status!=='geliefert'?`<span class="${ueberfaellig(o)?'warn':''}">erwartet ${datumAT(o.erwartet)}</span>`:''}</span></button>`;
+  const zeile=o=>{
+    const a=aktiv(o),fix=!!o.liste,g=gelAnz(o),tn=fix?teamNamen(o).length:o.teams.length,nf=o.teams.filter(id=>o.fertig?.[id]?.ok).length;
+    const pe=fix?(a.length?Math.round(g/a.length*100):0):(tn?Math.round(nf/tn*100):0);
+    return `<button class="orow ${o.status}" data-order="${esc(o.id)}">
+      <span><b>${esc(o.name)}</b><small>${esc(ART[o.artikel])} · ${tn} Team${tn===1?'':'s'}</small></span>
+      <span><span class="badge ${o.status}">${STATUS[o.status]}</span></span>
+      <span><span class="bar${pe===100?' fertig':''}"><i style="width:${pe}%"></i></span><small>${fix?`${g} / ${a.length} geliefert`:`${nf} / ${tn} Teams fertig`}</small></span>
+      <span><b>${a.length} Stück</b>${fix?`<small>bezahlt ${o.liste.filter(z=>z.bez).length} · ausgegeben ${o.liste.filter(z=>z.aus).length}</small>`:''}</span>
+      <span><small>angelegt ${datumAT(o.angelegt)}${o.bestellt?` · bestellt ${datumAT(o.bestellt)}`:''}</small>${o.erwartet&&o.status!=='geliefert'?`<small class="${ueberfaellig(o)?'warn':''}">erwartet ${datumAT(o.erwartet)}</small>`:''}</span></button>`;
   };
   app.innerHTML=`<div class="head">
       <button data-back>← Alle Teams</button>
@@ -415,7 +417,7 @@ function renderOrders(){
         <button class="primary" data-neu>+ Neue Bestellung</button></div>
     </div>
     ${os.length?`<div class="chips">${FILTER.map(([k,l])=>`<button class="chip" data-ofilter="${k}" aria-pressed="${k===oFilter}">${l}</button>`).join('')}</div>`:''}
-    ${sicht.length?`<div class="ogrid">${sicht.map(karte).join('')}</div>`:`<div class="empty">${os.length?'Keine Bestellung in dieser Ansicht.':'Noch keine Bestellung. Oben Name eingeben, Artikel wählen, „+ Neue Bestellung“.'}</div>`}`;
+    ${sicht.length?sicht.map(zeile).join(''):`<div class="empty">${os.length?'Keine Bestellung in dieser Ansicht.':'Noch keine Bestellung. Oben Name eingeben, Artikel wählen, „+ Neue Bestellung“.'}</div>`}`;
 }
 
 function renderOrder(o){
@@ -423,7 +425,7 @@ function renderOrder(o){
   const fix=!!o.liste,L=zeilen(o),a=aktiv(o),v=verlauf(o);
   const ohne=fix?0:L.filter(z=>z.an&&!hatGroesse(z.gr)).length;
   const teams=fix?[...new Map(L.map(z=>[z.teamId,z.team]))]:state.teams.filter(t=>o.teams.includes(t.id)).map(t=>[t.id,t.name]);
-  const zaehl=k=>a.filter(z=>z[k]).length,g=gelAnz(o);
+  const zaehl=k=>a.filter(z=>z[k]).length,g=gelAnz(o),nfertig=teams.filter(([id])=>fertig(o,id)).length;
   const knopf={entwurf:'Als bestellt markieren',bestellt:'Alles als geliefert markieren',teil:'Rest als geliefert markieren'}[o.status];
   const sizeSel=z=>{
     const opts=['',...(o.artikel==='schuhe'?SHOES:SIZES)];
@@ -439,13 +441,13 @@ function renderOrder(o){
   const gruppe=([tid,name])=>{
     const tz=L.filter(z=>z.teamId===tid),ta=fix?tz:tz.filter(z=>z.an&&hatGroesse(z.gr));
     const tg=fix?ta.filter(z=>gel(o,z)).length:0;
-    return `<tr class="grp"><td colspan="${fix?6:5}">${esc(name)}<small>${ta.length} Stück${ta.length?': '+summeText(o,ta):''}${fix?` · ${tg} / ${ta.length} geliefert`:''}</small>${fix?(tg<ta.length?`<button data-gelalle="${esc(tid)}">alle geliefert</button>`:''):`<button data-alle="${esc(tid)}">alle</button><button data-keine="${esc(tid)}">keine</button>`}</td></tr>${tz.map(zeile).join('')}`;
+    return `<tr class="grp"><td colspan="${fix?6:5}">${esc(name)}${fix?'':fertig(o,tid)?' <span class="badge geliefert">fertig</span>':''}<small>${ta.length} Stück${ta.length?': '+summeText(o,ta):''}${fix?` · ${tg} / ${ta.length} geliefert · bezahlt ${ta.filter(z=>z.bez).length} · ausgegeben ${ta.filter(z=>z.aus).length}`:''}</small>${fix?`${tg<ta.length?`<button data-gelalle="${esc(tid)}">alle geliefert</button>`:''}${ta.some(z=>!z.bez)?`<button data-allef="bez" data-tid="${esc(tid)}">alle bezahlt</button>`:''}${ta.some(z=>!z.aus)?`<button data-allef="aus" data-tid="${esc(tid)}">alle ausgegeben</button>`:''}`:`<button data-alle="${esc(tid)}">alle</button><button data-keine="${esc(tid)}">keine</button><button class="${fertig(o,tid)?'':'primary'}" data-tfertig="${esc(tid)}">${fertig(o,tid)?'Fertig zurücknehmen':'Team fertig melden'}</button>`}</td></tr>${tz.map(zeile).join('')}`;
   };
   app.innerHTML=`<div class="head">
       <button data-orders>← Alle Bestellungen</button>
       <div><input class="oname" data-oname value="${esc(o.name)}" aria-label="Name der Bestellung">
         <div class="sub" style="margin:2px 0 0">${esc(ART[o.artikel])} · ${teams.length} Team${teams.length===1?'':'s'}</div></div>
-      <div class="actions"><button data-druck${a.length?'':' disabled'}>PDF / Drucken</button>${knopf?`<button class="primary" data-status${a.length?'':' disabled'}>${knopf}</button>`:''}<button class="danger" data-odel>Löschen</button></div>
+      <div class="actions"><button data-druck${a.length?'':' disabled'}>${oTeam?'PDF dieses Team':'PDF Gesamt'}</button>${knopf?`<button class="primary" data-status${a.length?'':' disabled'}>${knopf}</button>`:''}<button class="danger" data-odel>Löschen</button></div>
     </div>
     <dl class="facts">
       <div><dt>Status</dt><dd><span class="badge ${o.status}">${STATUS[o.status]}</span></dd></div>
@@ -454,25 +456,26 @@ function renderOrder(o){
       <div><dt>Erwartete Lieferung</dt><dd><input type="date" data-oerw value="${esc(o.erwartet)}" aria-label="Erwartete Lieferung">${ueberfaellig(o)?'<span class="warn">überfällig</span>':''}</dd></div>
       <div><dt>Geliefert</dt><dd>${fix?`${g} / ${a.length}`:'–'}</dd></div>
     </dl>
-    ${fix?'':`<div class="sub">Teams auswählen:</div><div class="chips">${state.teams.map(t=>`<button class="chip" data-tteam="${esc(t.id)}" aria-pressed="${o.teams.includes(t.id)}">${esc(t.name)}</button>`).join('')}</div>`}
-    <div class="summe"><span class="ges">${a.length} Stück</span>${summe(o,a).map(([g,n])=>`<span>${esc(g)} × ${n}</span>`).join('')}
+    ${fix?'':`<details class="teilnahme"><summary>Teilnehmende Teams: ${o.teams.length} von ${state.teams.length} – ändern</summary><div class="chips">${state.teams.map(t=>`<button class="chip" data-tteam="${esc(t.id)}" aria-pressed="${o.teams.includes(t.id)}">${esc(t.name)}</button>`).join('')}</div></details>`}
+    <div class="summe"><span class="ges">${a.length} Stück</span>${fix?'':`<span>Teams fertig ${nfertig} / ${teams.length}</span>`}${summe(o,a).map(([g,n])=>`<span>${esc(g)} × ${n}</span>`).join('')}
       ${ohne?`<b class="warn">${ohne} ohne Größe – werden nicht bestellt</b>`:''}
       ${fix?[['bez','bezahlt'],['aus','ausgegeben']].map(([k,l])=>`<span>${l} ${zaehl(k)} / ${a.length}</span><button data-allef="${k}">${zaehl(k)<a.length?'alle '+l:l+' zurücknehmen'}</button>`).join(''):''}</div>
+    ${teams.length>1?`<div class="chips" aria-label="Ansicht"><button class="chip" data-oteam="" aria-pressed="${!oTeam}">Alle Teams</button>${teams.map(([id,n])=>`<button class="chip" data-oteam="${esc(id)}" aria-pressed="${oTeam===id}">${esc(n)}${fix?'':fertig(o,id)?' ✓':''}</button>`).join('')}</div>`:''}
     <label class="notiz">Bemerkung (erscheint im PDF)<textarea data-onotiz rows="2" placeholder="z. B. Farbe schwarz, Logo hinten">${esc(o.notiz)}</textarea></label>
     <div class="odet"><div>${teams.length?`<div class="table-wrap o"><table class="otab ${fix?'fix':'entw'}">
       <thead><tr>${fix?'<th>Nachname</th><th>Vorname</th><th>Größe</th><th class="c-chk">Bezahlt</th><th class="c-chk">Geliefert</th><th class="c-chk">Ausgegeben</th>':'<th class="c-chk">Bestellen</th><th>Nachname</th><th>Vorname</th><th>Größe</th><th></th>'}</tr></thead>
-      <tbody>${teams.map(gruppe).join('')}</tbody></table></div>`:'<div class="empty">Noch kein Team ausgewählt.</div>'}</div>
+      <tbody>${teams.filter(([id])=>!oTeam||id===oTeam).map(gruppe).join('')}</tbody></table></div>`:'<div class="empty">Noch kein Team ausgewählt.</div>'}</div>
     <aside class="zl"><h3>Verlauf</h3><ol>${[...v].reverse().map(e=>`<li class="${esc(e.typ)}"><b>${esc(e.text)}</b><small>${zeitText(e.t)}</small></li>`).join('')}</ol></aside></div>`;
 }
 
 const druckBereit=async()=>{await Promise.all([...document.querySelectorAll('#druck img')].map(i=>i.decode().catch(()=>{})));print();};
 function drucken(o){
-  const a=aktiv(o),s=summe(o,a),heute=datumAT(Date.now());
+  const a=aktiv(o).filter(z=>!oTeam||z.teamId===oTeam),s=summe(o,a),heute=datumAT(Date.now());
   const teams=[...new Map(a.map(z=>[z.teamId,z.team]))];
   const anz=(tid,g)=>a.filter(z=>z.teamId===tid&&(g===undefined||z.gr===g)).length;
   document.getElementById('druck').innerHTML=`<div class="dk"><img src="vp-logo-icon.png" alt=""><div><small>Vienna Pirates Cheerleading</small><h1>Bestellung</h1></div></div>
     <dl class="dinfo"><div><dt>Bestellung</dt><dd>${esc(o.name)}</dd></div><div><dt>Artikel</dt><dd>${esc(ART[o.artikel])}</dd></div>
-      <div><dt>Datum</dt><dd>${heute}</dd></div><div><dt>Stück gesamt</dt><dd>${a.length}</dd></div></dl>
+      <div><dt>Team${teams.length>1?'s':''}</dt><dd>${esc(teams.map(([,n])=>n).join(', '))}</dd></div><div><dt>Datum</dt><dd>${heute}</dd></div><div><dt>Stück gesamt</dt><dd>${a.length}</dd></div></dl>
     ${o.notiz?`<div class="dnotiz"><b>Bemerkung</b><p>${esc(o.notiz)}</p></div>`:''}
     <h2>Mengen nach Größe</h2>
     <table class="sum"><thead><tr><th>Größe</th><th>Stück</th></tr></thead>
@@ -491,35 +494,38 @@ function drucken(o){
 app.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.matches('[data-orders]')){location.hash='b';return;}
-  if(t.matches('[data-order]')){location.hash='b='+t.dataset.order;return;}
+  if(t.matches('[data-order]')){oTeam='';location.hash='b='+t.dataset.order;return;}
   if(t.matches('[data-neu]')){neueBestellung();return;}
   if(t.matches('[data-ofilter]')){oFilter=t.dataset.ofilter;renderOrders();return;}
   const o=orders().find(x=>x.id===location.hash.slice(3));if(!o)return;
+  if(t.matches('[data-oteam]')){oTeam=t.dataset.oteam;render();return;}
   if(t.matches('[data-tteam]')){const id=t.dataset.tteam;o.teams=o.teams.includes(id)?o.teams.filter(x=>x!==id):[...o.teams,id];}
-  else if(t.matches('[data-alle],[data-keine]')){const an=t.matches('[data-alle]'),tid=t.dataset.alle||t.dataset.keine;members(tid).forEach(p=>o.wahl[p.id]={...o.wahl[p.id],an});}
+  else if(t.matches('[data-alle],[data-keine]')){const an=t.matches('[data-alle]'),tid=t.dataset.alle||t.dataset.keine;members(tid).forEach(p=>o.wahl[p.id]={...o.wahl[p.id],an,u:Date.now()});}
+  else if(t.matches('[data-tfertig]')){const id=t.dataset.tfertig,ok=!fertig(o,id);(o.fertig||={})[id]={ok,u:Date.now()};log(o,'info',`${state.teams.find(x=>x.id===id).name}: ${ok?'fertig gemeldet':'Meldung zurückgenommen'}`);}
   else if(t.matches('[data-druck]')){drucken(o);return;}
   else if(t.matches('[data-status]')){
     if(o.status==='entwurf'){
       const ohne=entwurfZeilen(o).filter(z=>z.an&&!hatGroesse(z.gr)).length;
-      if(!confirm(`„${o.name}“ als bestellt markieren?\n\n${aktiv(o).length} Stück. Die Liste wird danach eingefroren – spätere Größenänderungen ändern diese Bestellung nicht mehr.${ohne?`\n\nAchtung: ${ohne} ausgewählte Personen ohne Größe werden nicht bestellt.`:''}`))return;
+      const offen=state.teams.filter(x=>o.teams.includes(x.id)&&!fertig(o,x.id)).map(x=>x.name);
+      if(!confirm(`„${o.name}“ als bestellt markieren?${offen.length?`\n\nNoch nicht fertig gemeldet: ${offen.join(', ')}`:''}\n\n${aktiv(o).length} Stück. Die Liste wird danach eingefroren – spätere Größenänderungen ändern diese Bestellung nicht mehr.${ohne?`\n\nAchtung: ${ohne} ausgewählte Personen ohne Größe werden nicht bestellt.`:''}`))return;
       o.liste=aktiv(o).map(({pid,name,teamId,team,coach,gr})=>({pid,name,teamId,team,coach,gr,bez:false,gel:false,aus:false}));
       delete o.wahl;o.status='bestellt';o.bestellt=tag();
       log(o,'bestellt',`Bestellt · ${o.liste.length} Stück · ${teamNamen(o).join(', ')}`);
     }else{
       const rest=o.liste.filter(z=>!gel(o,z)).length;
-      o.liste.forEach(z=>z.gel=true);
+      o.liste.forEach(z=>zset(z,'gel',true));
       if(rest<o.liste.length)log(o,'teil',`Rest geliefert (${rest} Stück)`);
       syncStatus(o);
     }
   }
   else if(t.matches('[data-allef]')){
-    const k=t.dataset.allef,an=o.liste.some(z=>!z[k]);
-    o.liste.forEach(z=>z[k]=an);
+    const k=t.dataset.allef,tz=o.liste.filter(z=>!t.dataset.tid||z.teamId===t.dataset.tid),an=tz.some(z=>!z[k]);
+    tz.forEach(z=>zset(z,k,an));
   }
   else if(t.matches('[data-gelalle]')){
     const tz=o.liste.filter(z=>z.teamId===t.dataset.gelalle);
     o.liste.forEach(z=>z.gel=gel(o,z));
-    tz.forEach(z=>z.gel=true);
+    tz.forEach(z=>zset(z,'gel',true));
     log(o,'teil',`${tz[0].team} komplett geliefert (${tz.length} Stück)`);syncStatus(o);
   }
   else if(t.matches('[data-odel]')){
@@ -600,9 +606,9 @@ app.addEventListener('click',e=>{
 function neueBestellung(){
   const inp=document.getElementById('oName'),name=inp.value.trim();
   if(!name){inp.focus();return;}
-  const o={id:neueId('b'),name,artikel:document.getElementById('oArt').value,status:'entwurf',angelegt:tag(),teams:[],wahl:{}};
+  const o={id:neueId('b'),name,artikel:document.getElementById('oArt').value,status:'entwurf',angelegt:tag(),teams:state.teams.map(t=>t.id),wahl:{}};
   log(o,'angelegt','Bestellung angelegt');
-  orders().push(o);save();location.hash='b='+o.id;
+  orders().push(o);oTeam='';save();location.hash='b='+o.id;
 }
 
 app.addEventListener('change',e=>{
@@ -616,12 +622,13 @@ app.addEventListener('change',e=>{
     const z=o.liste.find(z=>z.pid===pid);
     if(k==='gel'){
       o.liste.forEach(x=>x.gel=gel(o,x));
-      z.gel=t.checked;
+      zset(z,'gel',t.checked);
       log(o,'teil',`${z.name} (${z.gr}) ${t.checked?'geliefert':'Lieferung zurückgenommen'}`);syncStatus(o);
-    }else z[k]=t.checked;
+    }else zset(z,k,t.checked);
   }
   else{
     const w=o.wahl[pid]||={};
+    w.u=Date.now();
     if(k==='an')w.an=t.checked;
     else{
       const v=t.value==='__andere'?prompt('Größe eingeben:'):t.value;
@@ -832,15 +839,24 @@ function stempel(){
 function zusammen(a,b){
   const del={};
   for(const m of [a.del,b.del])for(const k in m||{})del[k]=Math.max(del[k]??0,m[k]);
-  const vereinen=(x,y)=>{
+  const fein=(x,y)=>{const m={...x};for(const k in y||{})if(!m[k]||(y[k].u||0)>(m[k].u||0))m[k]=y[k];return m;};
+  const bestellung=(a,b)=>{
+    const w=!a.liste!==!b.liste?(a.liste?a:b):(b.u||0)>(a.u||0)?b:a,r={...w,u:Math.max(a.u||0,b.u||0)};
+    if(!w.liste&&(a.wahl||b.wahl))r.wahl=fein(a.wahl,b.wahl);
+    if(a.fertig||b.fertig)r.fertig=fein(a.fertig,b.fertig);
+    if(a.liste&&b.liste){const pid=l=>Object.fromEntries(l.map(z=>[z.pid,z]));const m=fein(pid(a.liste),pid(b.liste));r.liste=[...w.liste.map(z=>m[z.pid]),...Object.values(m).filter(z=>!w.liste.some(x=>x.pid===z.pid))];}
+    return r;
+  };
+  const vereinen=(x,y,mix)=>{
     const m=new Map();
-    for(const r of [...(x||[]),...(y||[])]){const o=m.get(r.id);if(!o||(r.u||0)>(o.u||0))m.set(r.id,r);}
+    for(const r of [...(x||[]),...(y||[])]){const o=m.get(r.id);if(!o)m.set(r.id,r);else m.set(r.id,mix?mix(o,r):(r.u||0)>(o.u||0)?r:o);}
     return [...m.values()].filter(r=>!(r.id in del&&del[r.id]>=(r.u||0)));
   };
-  return {...b,...a,people:vereinen(a.people,b.people),orders:vereinen(a.orders,b.orders),del};
+  return {...b,...a,people:vereinen(a.people,b.people),orders:vereinen(a.orders,b.orders,bestellung),del};
 }
 const nachId=(a,b)=>a.id<b.id?-1:1;
-const norm=s=>JSON.stringify([[...s.people].sort(nachId),[...(s.orders||[])].sort(nachId),Object.entries(s.del||{}).sort()]);
+const geordnet=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([x],[y])=>x<y?-1:1)):v;
+const norm=s=>JSON.stringify([[...s.people].sort(nachId),[...(s.orders||[])].sort(nachId),Object.entries(s.del||{}).sort()],geordnet);
 
 let sk=null,rev=0,syncLaeuft=false,syncTimer=0,ausSync=false;
 const syncText=(t,titel='')=>{btnSync.textContent=t;btnSync.title=titel;};
