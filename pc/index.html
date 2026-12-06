@@ -77,14 +77,14 @@
   .oname{background:transparent;color:var(--text);border:1px solid transparent;border-radius:6px;padding:2px 6px;margin-left:-7px;font:800 22px 'Montserrat','Segoe UI',sans-serif;width:min(420px,60vw);}
   .oname:hover{border-color:var(--border);} .oname:focus{border-color:var(--red);background:var(--card);}
   .badge{font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid var(--border);color:var(--muted);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;}
-  .badge.bestellt{color:var(--amber);border-color:var(--amber);} .badge.geliefert{color:#86c986;border-color:#3d6b3d;}
+  .badge.bestellt,.badge.teil{color:var(--amber);border-color:var(--amber);} .badge.geliefert{color:#86c986;border-color:#3d6b3d;}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;}
   .chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);}
   .summe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px;font-size:13px;}
   .summe span{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:6px 10px;}
   .summe .ges{background:var(--red);border-color:var(--red);font-weight:700;}
   .warn{color:#e08585;}
-  .table-wrap.o{max-width:980px;} table.otab{min-width:0;}
+  table.otab{min-width:0;}
   tr.grp td{background:var(--bg2);font-family:'Montserrat','Segoe UI',sans-serif;font-weight:700;padding:10px 12px;border-top:2px solid var(--red);}
   tr.grp small{color:var(--muted);font:400 12px 'Inter','Segoe UI',sans-serif;margin:0 10px;}
   tr.grp button{padding:3px 10px;font-size:12px;margin-left:6px;}
@@ -147,6 +147,49 @@
     #druck .mb td:last-child{font-weight:800;}
     #druck .hin{margin:4px 0 0;font-size:10px;color:#666;font-style:italic;}
   }
+
+  .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;}
+  .ocard{display:flex;flex-direction:column;gap:9px;text-align:left;padding:16px 18px;border-left:4px solid var(--border);font-family:'Inter','Segoe UI',sans-serif;}
+  .ocard.bestellt,.ocard.teil{border-left-color:var(--amber);} .ocard.geliefert{border-left-color:#3d6b3d;}
+  .otop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;} .otop b{font:700 16px 'Montserrat','Segoe UI',sans-serif;}
+  .ometa,.ofoot{color:var(--muted);font-size:12px;} .ofoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .bar{display:block;height:6px;border-radius:99px;background:#2c2c2c;overflow:hidden;} .bar i{display:block;height:100%;background:var(--amber);}
+  .bar.fertig i{background:#86c986;}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 18px;}
+  .facts>div{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;}
+  .facts dt{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);}
+  .facts dd{margin:5px 0 0;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .facts input{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font:inherit;font-size:14px;color-scheme:dark;}
+  .odet{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;}
+  .zl{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;position:sticky;top:130px;}
+  .zl h3{margin:0 0 14px;font:700 12px 'Montserrat','Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);}
+  .zl ol{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid var(--border);}
+  .zl li{position:relative;padding:0 0 16px 12px;}
+  .zl li::before{content:'';position:absolute;left:-24px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--muted);border:2px solid var(--card);}
+  .zl li.bestellt::before,.zl li.teil::before{background:var(--amber);} .zl li.geliefert::before{background:#86c986;} .zl li.pdf::before{background:var(--red);}
+  .zl li b{display:block;font-size:13px;line-height:1.4;} .zl li small{color:var(--muted);font-size:12px;}
+  @media(max-width:1000px){.odet{grid-template-columns:minmax(0,1fr);} .zl{order:-1;position:static;}}
+  @media(max-width:700px){
+    .topbar{padding:6px 12px;gap:6px 8px;} .brand{font-size:15px;} #status{font-size:11px;}
+    .topbar button{min-height:32px;padding:4px 10px;font-size:12px;} main{padding:14px 12px 48px;}
+    .head{position:static;} .head .actions{margin-left:0;width:100%;flex-wrap:wrap;}
+    .head .actions input,.head .actions select{width:100%;min-height:44px;} .head .actions button{flex:1;}
+    button,.chip{min-height:44px;} .oname{width:100%;font-size:19px;}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .stats{gap:26px;} .stats b{font-size:40px;}
+    .ogrid{grid-template-columns:minmax(0,1fr);} .facts{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .table-wrap.o{border:0;overflow:visible;}
+    table.otab,table.otab tbody{display:block;width:100%;} table.otab thead{display:none;}
+    table.otab tr{display:grid;gap:6px 10px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;background:var(--card);}
+    table.otab td{border:0;padding:0;} table.otab tr:hover td{background:transparent;}
+    table.otab tr.grp{display:block;margin:18px 0 8px;background:var(--bg2);border-top:2px solid var(--red);}
+    table.otab tr.grp td{display:block;border:0;padding:0;} table.otab tr.grp small{display:block;margin:4px 0 8px;}
+    table.otab.fix tr:not(.grp){grid-template-columns:1fr 1fr 1fr;}
+    table.otab.entw tr:not(.grp){grid-template-columns:40px 1fr 1fr 96px;} table.otab.entw td:last-child{grid-column:1/-1;} table.otab.entw td:last-child:empty{display:none;}
+    td.c-chk{width:auto;text-align:left;} table.otab.fix td.c-chk{display:flex;align-items:center;gap:8px;}
+    table.otab.fix td.c-chk::before{content:attr(data-l);font-size:12px;color:var(--muted);order:2;}
+    td input[type=checkbox]{width:26px;height:26px;} td.c-size{width:auto;}
+    td select.sz{min-height:40px;border-color:var(--border);}
+  }
   .notiz{display:block;max-width:980px;margin:0 0 18px;font-size:12px;color:var(--muted);}
   .notiz textarea{display:block;width:100%;margin-top:4px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;font:inherit;font-size:13px;resize:vertical;}
   .notiz textarea:focus-visible{outline:2px solid var(--red);outline-offset:1px;}
@@ -156,6 +199,7 @@
 <header class="topbar">
   <div class="brand" id="home" tabindex="0">Vienna <span>Pirates</span> · Größen</div>
   <div id="status"></div>
+  <button id="btnSync" title="Mit allen Trainern synchronisieren">☁ Team-Sync</button>
   <button id="btnOrdner" title="Sicherung automatisch in einen Ordner schreiben (Chrome/Edge)">Ordner verbinden</button>
   <button id="btnExport">Sicherung speichern</button>
   <button id="btnImport">Sicherung laden</button>
@@ -250,7 +294,7 @@ login();
 (function(){
 const KEY='vpGroessen';
 const DEFAULT={"teams":[{"id":"t1","name":"Pocket"},{"id":"t2","name":"Tiny"},{"id":"t3","name":"Red Rubies"},{"id":"t4","name":"Zodiac"},{"id":"t5","name":"Treasure"},{"id":"t6","name":"Guardians"},{"id":"t7","name":"Triple X"},{"id":"t8","name":"Thunder"},{"id":"t9","name":"Lady 4"},{"id":"t10","name":"Revolution"},{"id":"t11","name":"Gold Stars"},{"id":"t12","name":"Shadow"}],"people":[]};
-const APP_VERSION='1.3',APP_DATUM='2026-12-02';
+const APP_VERSION='1.4',APP_DATUM='2026-12-06';
 document.getElementById('ver').textContent=`Version ${APP_VERSION} · ${APP_DATUM}`;
 const FIELDS=[['tshirt','T-Shirt'],['dressOben','Dress oben'],['dressUnten','Dress unten'],['bh','Sport BH'],['schuhe','Schuhe'],['shorts','Shorts']];
 const SIZES=['Y2XS','YXS','YS','YM','YL','YXL','2XS','XS','S','M','L','XL','XXL','L/XL','70','90','104','110','116','122','128','130','134','136','140','146','150','152','156','158','160','164','176','/'];
@@ -268,6 +312,7 @@ function load(){
   return structuredClone(DEFAULT);
 }
 function save(){
+  if(!ausSync)stempel();
   try{
     localStorage.setItem(KEY,JSON.stringify(state));
     statusEl.textContent='Gespeichert '+new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
@@ -275,6 +320,7 @@ function save(){
     statusEl.textContent='⚠ Speichern fehlgeschlagen – bitte „Sicherung speichern“';
   }
   sichern();
+  if(!ausSync)syncSoon();
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const nachname=n=>n.trim().split(/\s+/).pop()||'\uffff';
@@ -284,8 +330,18 @@ const members=tid=>state.people.filter(p=>p.teamId===tid).sort((a,b)=>(!!a.coach
 const neueId=k=>k+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const orders=()=>state.orders||=[];
 const ART=Object.fromEntries(FIELDS);
-const STATUS={entwurf:'Entwurf',bestellt:'Bestellt',geliefert:'Geliefert'};
+const STATUS={entwurf:'Entwurf',bestellt:'Bestellt',teil:'Teilweise geliefert',geliefert:'Geliefert'};
 const datumAT=d=>new Date(d).toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit',year:'numeric'});
+const zeitText=t=>t.length===10?datumAT(t):new Date(t).toLocaleString('de-AT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const log=(o,typ,text)=>(o.verlauf||=[]).push({t:new Date().toISOString(),typ,text});
+const verlauf=o=>o.verlauf||=[['angelegt','Bestellung angelegt',o.angelegt],o.bestellt&&['bestellt','Bestellt',o.bestellt],o.geliefert&&['geliefert','Vollständig geliefert',o.geliefert]].filter(Boolean).map(([typ,text,t])=>({t,typ,text}));
+const gel=(o,z)=>z.gel??o.status==='geliefert';
+function syncStatus(o){
+  const n=o.liste.filter(z=>gel(o,z)).length,m=o.liste.length,neu=n===m?'geliefert':n?'teil':'bestellt';
+  if(neu===o.status)return;
+  o.status=neu;
+  if(neu==='geliefert'){o.geliefert=tag();log(o,'geliefert',`Vollständig geliefert (${m} Stück)`);}else delete o.geliefert;
+}
 const hatGroesse=g=>!!g&&g!=='/';
 
 function render(){
@@ -324,62 +380,80 @@ function summe(o,rows){
 }
 const summeText=(o,rows)=>summe(o,rows).map(([g,n])=>`${esc(g)} × ${n}`).join(' · ');
 
+let oFilter='alle';
+const FILTER=[['alle','Alle'],['entwurf','Entwurf'],['unterwegs','Unterwegs'],['geliefert','Geliefert']];
+const passt=(o,f)=>f==='alle'||(f==='unterwegs'?o.status==='bestellt'||o.status==='teil':o.status===f);
+const teamNamen=o=>o.liste?[...new Set(o.liste.map(z=>z.team))]:state.teams.filter(t=>o.teams.includes(t.id)).map(t=>t.name);
+const gelAnz=o=>o.liste?o.liste.filter(z=>gel(o,z)).length:0;
+const ueberfaellig=o=>!!o.erwartet&&(o.status==='bestellt'||o.status==='teil')&&o.erwartet<tag();
+
 function renderOrders(){
-  const os=orders();
+  const os=orders(),sicht=[...os].reverse().filter(o=>passt(o,oFilter));
+  const karte=o=>{
+    const a=aktiv(o),fix=!!o.liste,g=gelAnz(o),pct=fix&&a.length?Math.round(g/a.length*100):0;
+    return `<button class="ocard ${o.status}" data-order="${esc(o.id)}">
+      <span class="otop"><b>${esc(o.name)}</b><span class="badge ${o.status}">${STATUS[o.status]}</span></span>
+      <span class="ometa">${esc(ART[o.artikel])} · ${a.length} Stück · ${esc(teamNamen(o).join(', ')||'kein Team')}</span>
+      ${fix?`<span class="bar${g===a.length?' fertig':''}"><i style="width:${pct}%"></i></span>
+      <span class="ofoot"><span>${g} / ${a.length} geliefert</span><span>${o.liste.filter(z=>z.aus).length} ausgegeben</span></span>`:''}
+      <span class="ofoot"><span>Angelegt ${datumAT(o.angelegt)}${o.bestellt?` · bestellt ${datumAT(o.bestellt)}`:''}</span>${o.erwartet&&o.status!=='geliefert'?`<span class="${ueberfaellig(o)?'warn':''}">erwartet ${datumAT(o.erwartet)}</span>`:''}</span></button>`;
+  };
   app.innerHTML=`<div class="head">
       <button data-back>← Alle Teams</button>
       <div><h2>Bestellungen</h2><div class="sub" style="margin:0">${os.length} Bestellung${os.length===1?'':'en'}</div></div>
-      <div class="actions"><input id="oName" placeholder="Name, z. B. T-Shirts Herbst" aria-label="Name der neuen Bestellung" autocomplete="off">
+      <div class="actions"><input id="oName" placeholder="Name, z. B. T-Shirts Paris" aria-label="Name der neuen Bestellung" autocomplete="off">
         <select id="oArt" aria-label="Artikel">${FIELDS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>
         <button class="primary" data-neu>+ Neue Bestellung</button></div>
     </div>
-    ${os.length?`<div class="table-wrap o"><table class="otab">
-      <thead><tr><th>Bestellung</th><th>Artikel</th><th>Status</th><th>Angelegt</th><th>Stück</th><th>Bezahlt</th><th>Ausgegeben</th></tr></thead>
-      <tbody>${[...os].reverse().map(o=>{
-        const a=aktiv(o),f=k=>o.liste?`${a.filter(z=>z[k]).length} / ${a.length}`:'–';
-        return `<tr><td class="txt"><button class="link" data-order="${esc(o.id)}">${esc(o.name)}</button></td><td class="txt">${esc(ART[o.artikel])}</td>
-          <td class="txt"><span class="badge ${o.status}">${STATUS[o.status]}</span></td><td class="txt">${datumAT(o.angelegt)}</td>
-          <td class="txt">${a.length}</td><td class="txt">${f('bez')}</td><td class="txt">${f('aus')}</td></tr>`;
-      }).join('')}</tbody></table></div>`:'<div class="empty">Noch keine Bestellung. Oben Name eingeben, Artikel wählen, „+ Neue Bestellung“.</div>'}`;
+    ${os.length?`<div class="chips">${FILTER.map(([k,l])=>`<button class="chip" data-ofilter="${k}" aria-pressed="${k===oFilter}">${l}</button>`).join('')}</div>`:''}
+    ${sicht.length?`<div class="ogrid">${sicht.map(karte).join('')}</div>`:`<div class="empty">${os.length?'Keine Bestellung in dieser Ansicht.':'Noch keine Bestellung. Oben Name eingeben, Artikel wählen, „+ Neue Bestellung“.'}</div>`}`;
 }
 
 function renderOrder(o){
   if(!o){renderOrders();return;}
-  const fix=!!o.liste,L=zeilen(o),a=aktiv(o);
+  const fix=!!o.liste,L=zeilen(o),a=aktiv(o),v=verlauf(o);
   const ohne=fix?0:L.filter(z=>z.an&&!hatGroesse(z.gr)).length;
   const teams=fix?[...new Map(L.map(z=>[z.teamId,z.team]))]:state.teams.filter(t=>o.teams.includes(t.id)).map(t=>[t.id,t.name]);
-  const zaehl=k=>a.filter(z=>z[k]).length;
-  const knopf={entwurf:'Als bestellt markieren',bestellt:'Als geliefert markieren'}[o.status];
+  const zaehl=k=>a.filter(z=>z[k]).length,g=gelAnz(o);
+  const knopf={entwurf:'Als bestellt markieren',bestellt:'Alles als geliefert markieren',teil:'Rest als geliefert markieren'}[o.status];
   const sizeSel=z=>{
     const opts=['',...(o.artikel==='schuhe'?SHOES:SIZES)];
     if(z.gr&&!opts.includes(z.gr))opts.push(z.gr);
     return `<select class="sz" data-o="gr" aria-label="Größe ${esc(z.name)}">${opts.map(g=>`<option value="${esc(g)}"${g===z.gr?' selected':''}>${g?esc(g):'–'}</option>`).join('')}<option value="__andere">Andere…</option></select>`;
   };
+  const chk=(z,k,l,an)=>`<td class="c-chk" data-l="${l}"><input type="checkbox" data-o="${k}"${an?' checked':''} aria-label="${esc(z.name)} ${l.toLowerCase()}"></td>`;
   const zeile=z=>{const n=teile(z.name);return fix
-    ?`<tr data-pid="${esc(z.pid)}"${z.coach?' class="coach"':''}><td class="txt">${esc(n.nach)}</td><td class="txt">${esc(n.vor)}</td><td class="txt"><b>${esc(z.gr)}</b></td>
-      <td class="c-chk"><input type="checkbox" data-o="bez"${z.bez?' checked':''} aria-label="${esc(z.name)} bezahlt"></td>
-      <td class="c-chk"><input type="checkbox" data-o="aus"${z.aus?' checked':''} aria-label="${esc(z.name)} ausgegeben"></td></tr>`
-    :`<tr data-pid="${esc(z.pid)}" class="${z.coach?'coach':''}${z.an?'':' weg'}"><td class="c-chk"><input type="checkbox" data-o="an"${z.an?' checked':''} aria-label="${esc(z.name)} bestellen"></td>
+    ?`<tr data-pid="${esc(z.pid)}"${z.coach?' class="coach"':''}><td class="txt">${esc(n.nach)}</td><td class="txt">${esc(n.vor)}</td><td class="txt"><b>${esc(z.gr)}</b></td>${chk(z,'bez','Bezahlt',z.bez)}${chk(z,'gel','Geliefert',gel(o,z))}${chk(z,'aus','Ausgegeben',z.aus)}</tr>`
+    :`<tr data-pid="${esc(z.pid)}" class="${z.coach?'coach':''}${z.an?'':' weg'}">${chk(z,'an','Bestellen',z.an)}
       <td class="txt">${esc(n.nach)}</td><td class="txt">${esc(n.vor)}</td><td class="c-size">${sizeSel(z)}</td>
       <td class="txt">${z.an&&!hatGroesse(z.gr)?'<span class="warn">keine Größe</span>':''}</td></tr>`;};
   const gruppe=([tid,name])=>{
     const tz=L.filter(z=>z.teamId===tid),ta=fix?tz:tz.filter(z=>z.an&&hatGroesse(z.gr));
-    return `<tr class="grp"><td colspan="5">${esc(name)}<small>${ta.length} Stück${ta.length?': '+summeText(o,ta):''}</small>${fix?'':`<button data-alle="${esc(tid)}">alle</button><button data-keine="${esc(tid)}">keine</button>`}</td></tr>${tz.map(zeile).join('')}`;
+    const tg=fix?ta.filter(z=>gel(o,z)).length:0;
+    return `<tr class="grp"><td colspan="${fix?6:5}">${esc(name)}<small>${ta.length} Stück${ta.length?': '+summeText(o,ta):''}${fix?` · ${tg} / ${ta.length} geliefert`:''}</small>${fix?(tg<ta.length?`<button data-gelalle="${esc(tid)}">alle geliefert</button>`:''):`<button data-alle="${esc(tid)}">alle</button><button data-keine="${esc(tid)}">keine</button>`}</td></tr>${tz.map(zeile).join('')}`;
   };
   app.innerHTML=`<div class="head">
       <button data-orders>← Alle Bestellungen</button>
       <div><input class="oname" data-oname value="${esc(o.name)}" aria-label="Name der Bestellung">
-        <div class="sub" style="margin:2px 0 0">${esc(ART[o.artikel])} · <span class="badge ${o.status}">${STATUS[o.status]}</span> · angelegt ${datumAT(o.angelegt)}${o.bestellt?` · bestellt ${datumAT(o.bestellt)}`:''}${o.geliefert?` · geliefert ${datumAT(o.geliefert)}`:''}</div></div>
+        <div class="sub" style="margin:2px 0 0">${esc(ART[o.artikel])} · ${teams.length} Team${teams.length===1?'':'s'}</div></div>
       <div class="actions"><button data-druck${a.length?'':' disabled'}>PDF / Drucken</button>${knopf?`<button class="primary" data-status${a.length?'':' disabled'}>${knopf}</button>`:''}<button class="danger" data-odel>Löschen</button></div>
     </div>
+    <dl class="facts">
+      <div><dt>Status</dt><dd><span class="badge ${o.status}">${STATUS[o.status]}</span></dd></div>
+      <div><dt>Angelegt</dt><dd>${datumAT(o.angelegt)}</dd></div>
+      <div><dt>Bestellt</dt><dd>${o.bestellt?datumAT(o.bestellt):'–'}</dd></div>
+      <div><dt>Erwartete Lieferung</dt><dd><input type="date" data-oerw value="${esc(o.erwartet)}" aria-label="Erwartete Lieferung">${ueberfaellig(o)?'<span class="warn">überfällig</span>':''}</dd></div>
+      <div><dt>Geliefert</dt><dd>${fix?`${g} / ${a.length}`:'–'}</dd></div>
+    </dl>
     ${fix?'':`<div class="sub">Teams auswählen:</div><div class="chips">${state.teams.map(t=>`<button class="chip" data-tteam="${esc(t.id)}" aria-pressed="${o.teams.includes(t.id)}">${esc(t.name)}</button>`).join('')}</div>`}
     <div class="summe"><span class="ges">${a.length} Stück</span>${summe(o,a).map(([g,n])=>`<span>${esc(g)} × ${n}</span>`).join('')}
       ${ohne?`<b class="warn">${ohne} ohne Größe – werden nicht bestellt</b>`:''}
       ${fix?`<span>bezahlt ${zaehl('bez')} / ${a.length}</span><span>ausgegeben ${zaehl('aus')} / ${a.length}</span>`:''}</div>
     <label class="notiz">Bemerkung (erscheint im PDF)<textarea data-onotiz rows="2" placeholder="z. B. Farbe schwarz, Logo hinten">${esc(o.notiz)}</textarea></label>
-    ${teams.length?`<div class="table-wrap o"><table class="otab">
-      <thead><tr>${fix?'<th>Nachname</th><th>Vorname</th><th>Größe</th><th class="c-chk">Bezahlt</th><th class="c-chk">Ausgegeben</th>':'<th class="c-chk">Bestellen</th><th>Nachname</th><th>Vorname</th><th>Größe</th><th></th>'}</tr></thead>
-      <tbody>${teams.map(gruppe).join('')}</tbody></table></div>`:'<div class="empty">Noch kein Team ausgewählt.</div>'}`;
+    <div class="odet"><div>${teams.length?`<div class="table-wrap o"><table class="otab ${fix?'fix':'entw'}">
+      <thead><tr>${fix?'<th>Nachname</th><th>Vorname</th><th>Größe</th><th class="c-chk">Bezahlt</th><th class="c-chk">Geliefert</th><th class="c-chk">Ausgegeben</th>':'<th class="c-chk">Bestellen</th><th>Nachname</th><th>Vorname</th><th>Größe</th><th></th>'}</tr></thead>
+      <tbody>${teams.map(gruppe).join('')}</tbody></table></div>`:'<div class="empty">Noch kein Team ausgewählt.</div>'}</div>
+    <aside class="zl"><h3>Verlauf</h3><ol>${[...v].reverse().map(e=>`<li class="${esc(e.typ)}"><b>${esc(e.text)}</b><small>${zeitText(e.t)}</small></li>`).join('')}</ol></aside></div>`;
 }
 
 function drucken(o){
@@ -399,6 +473,8 @@ function drucken(o){
       <tbody>${s.map(([g,n])=>`<tr><td>${esc(g)}</td>${teams.map(([id])=>`<td>${anz(id,g)||''}</td>`).join('')}<td>${n}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td>Gesamt</td>${teams.map(([id])=>`<td>${anz(id)}</td>`).join('')}<td>${a.length}</td></tr></tfoot></table>`:''}
     <footer>Vienna Pirates Cheerleading · erstellt am ${heute}</footer>`;
+  log(o,'pdf',`PDF erstellt${o.status==='entwurf'?' (Entwurf)':''} · ${a.length} Stück · ${teams.map(([,n])=>n).join(', ')} · ${s.map(([g,n])=>`${g} × ${n}`).join(', ')}`);
+  save();render();
   print();
 }
 
@@ -407,6 +483,7 @@ app.addEventListener('click',e=>{
   if(t.matches('[data-orders]')){location.hash='b';return;}
   if(t.matches('[data-order]')){location.hash='b='+t.dataset.order;return;}
   if(t.matches('[data-neu]')){neueBestellung();return;}
+  if(t.matches('[data-ofilter]')){oFilter=t.dataset.ofilter;renderOrders();return;}
   const o=orders().find(x=>x.id===location.hash.slice(3));if(!o)return;
   if(t.matches('[data-tteam]')){const id=t.dataset.tteam;o.teams=o.teams.includes(id)?o.teams.filter(x=>x!==id):[...o.teams,id];}
   else if(t.matches('[data-alle],[data-keine]')){const an=t.matches('[data-alle]'),tid=t.dataset.alle||t.dataset.keine;members(tid).forEach(p=>o.wahl[p.id]={...o.wahl[p.id],an});}
@@ -415,9 +492,21 @@ app.addEventListener('click',e=>{
     if(o.status==='entwurf'){
       const ohne=entwurfZeilen(o).filter(z=>z.an&&!hatGroesse(z.gr)).length;
       if(!confirm(`„${o.name}“ als bestellt markieren?\n\n${aktiv(o).length} Stück. Die Liste wird danach eingefroren – spätere Größenänderungen ändern diese Bestellung nicht mehr.${ohne?`\n\nAchtung: ${ohne} ausgewählte Personen ohne Größe werden nicht bestellt.`:''}`))return;
-      o.liste=aktiv(o).map(({pid,name,teamId,team,coach,gr})=>({pid,name,teamId,team,coach,gr,bez:false,aus:false}));
+      o.liste=aktiv(o).map(({pid,name,teamId,team,coach,gr})=>({pid,name,teamId,team,coach,gr,bez:false,gel:false,aus:false}));
       delete o.wahl;o.status='bestellt';o.bestellt=tag();
-    }else{o.status='geliefert';o.geliefert=tag();}
+      log(o,'bestellt',`Bestellt · ${o.liste.length} Stück · ${teamNamen(o).join(', ')}`);
+    }else{
+      const rest=o.liste.filter(z=>!gel(o,z)).length;
+      o.liste.forEach(z=>z.gel=true);
+      if(rest<o.liste.length)log(o,'teil',`Rest geliefert (${rest} Stück)`);
+      syncStatus(o);
+    }
+  }
+  else if(t.matches('[data-gelalle]')){
+    const tz=o.liste.filter(z=>z.teamId===t.dataset.gelalle);
+    o.liste.forEach(z=>z.gel=gel(o,z));
+    tz.forEach(z=>z.gel=true);
+    log(o,'teil',`${tz[0].team} komplett geliefert (${tz.length} Stück)`);syncStatus(o);
   }
   else if(t.matches('[data-odel]')){
     if(!confirm(`Bestellung „${o.name}“ wirklich löschen?`))return;
@@ -498,16 +587,25 @@ function neueBestellung(){
   const inp=document.getElementById('oName'),name=inp.value.trim();
   if(!name){inp.focus();return;}
   const o={id:neueId('b'),name,artikel:document.getElementById('oArt').value,status:'entwurf',angelegt:tag(),teams:[],wahl:{}};
+  log(o,'angelegt','Bestellung angelegt');
   orders().push(o);save();location.hash='b='+o.id;
 }
 
 app.addEventListener('change',e=>{
   const t=e.target,o=orders().find(x=>x.id===location.hash.slice(3));
-  if(!o||!(t.dataset.o||'oname' in t.dataset||'onotiz' in t.dataset))return;
+  if(!o||!(t.dataset.o||'oname' in t.dataset||'onotiz' in t.dataset||'oerw' in t.dataset))return;
   if('oname' in t.dataset){o.name=t.value.trim()||o.name;save();return;}
   if('onotiz' in t.dataset){o.notiz=t.value.trim();save();return;}
+  if('oerw' in t.dataset){o.erwartet=t.value;if(t.value)log(o,'info',`Erwartete Lieferung: ${datumAT(t.value)}`);save();render();return;}
   const pid=t.closest('tr').dataset.pid,k=t.dataset.o;
-  if(o.liste)o.liste.find(z=>z.pid===pid)[k]=t.checked;
+  if(o.liste){
+    const z=o.liste.find(z=>z.pid===pid);
+    if(k==='gel'){
+      o.liste.forEach(x=>x.gel=gel(o,x));
+      z.gel=t.checked;
+      log(o,'teil',`${z.name} (${z.gr}) ${t.checked?'geliefert':'Lieferung zurückgenommen'}`);syncStatus(o);
+    }else z[k]=t.checked;
+  }
   else{
     const w=o.wahl[pid]||={};
     if(k==='an')w.an=t.checked;
@@ -704,6 +802,96 @@ else idb('readonly',s=>s.get('dir')).then(async h=>{
   if(await queryMitFrist(h, {mode:'readwrite'})==='granted'){dir=h;await abgleich();}
   else ordnerText('Ordner verbinden','Ordner „'+h.name+'“ ist gemerkt – einmal klicken, dann läuft die Sicherung weiter.');
 }).catch(()=>{});
+
+/* ---- Team-Sync: Daten werden im Browser verschlüsselt, der Server sieht nur Chiffretext ---- */
+const SYNCPW='vpSyncPw',snap=new Map(),btnSync=document.getElementById('btnSync');
+const ohneU=r=>{const {u,...x}=r;return JSON.stringify(x);};
+const snapNeu=()=>{snap.clear();[...state.people,...orders()].forEach(r=>snap.set(r.id,ohneU(r)));};
+function stempel(){
+  const jetzt=Date.now(),ids=new Set();
+  for(const r of [...state.people,...orders()]){
+    ids.add(r.id);const h=ohneU(r);
+    if(snap.get(r.id)!==h){r.u=jetzt;snap.set(r.id,h);}
+  }
+  for(const id of [...snap.keys()])if(!ids.has(id)){(state.del||={})[id]=jetzt;snap.delete(id);}
+}
+function zusammen(a,b){
+  const del={};
+  for(const m of [a.del,b.del])for(const k in m||{})del[k]=Math.max(del[k]??0,m[k]);
+  const vereinen=(x,y)=>{
+    const m=new Map();
+    for(const r of [...(x||[]),...(y||[])]){const o=m.get(r.id);if(!o||(r.u||0)>(o.u||0))m.set(r.id,r);}
+    return [...m.values()].filter(r=>!(r.id in del&&del[r.id]>=(r.u||0)));
+  };
+  return {...b,...a,people:vereinen(a.people,b.people),orders:vereinen(a.orders,b.orders),del};
+}
+const nachId=(a,b)=>a.id<b.id?-1:1;
+const norm=s=>JSON.stringify([[...s.people].sort(nachId),[...(s.orders||[])].sort(nachId),Object.entries(s.del||{}).sort()]);
+
+let sk=null,rev=0,syncLaeuft=false,syncTimer=0,ausSync=false;
+const syncText=(t,titel='')=>{btnSync.textContent=t;btnSync.title=titel;};
+async function schluessel(pw){
+  const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode('vp-sync-v1'),iterations:250000,hash:'SHA-256'},b,512));
+  return {key:await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']),token:[...bits.slice(32)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+}
+const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s);};
+async function verschluesseln(obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},sk.key,new TextEncoder().encode(JSON.stringify(obj))));
+  const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64(o);
+}
+async function entschluesseln(s){
+  const u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},sk.key,u.slice(12))));
+}
+async function api(method,body){
+  const r=await fetch('/api/sync',{method,headers:{'x-auth':sk.token,...(body&&{'content-type':'application/json'})},body:body&&JSON.stringify(body)});
+  if(r.status===401||r.status===403)throw new Error('pw');
+  if(method==='GET'&&r.status===404&&(await r.text())==='leer')return null;
+  if(!r.ok&&r.status!==409)throw new Error('Server antwortet mit '+r.status);
+  return {status:r.status,...await r.json()};
+}
+async function sync(){
+  if(syncLaeuft||!sk)return;
+  syncLaeuft=true;let geaendert=false;
+  try{
+    syncText('☁ …');
+    for(let i=0;i<4;i++){
+      const r=await api('GET');
+      let remote=null;
+      if(r){
+        remote=await entschluesseln(r.daten);rev=r.rev;
+        const neu=zusammen(state,remote);
+        if(norm(neu)!==norm(state)){state=teamsErgaenzen(neu);snapNeu();geaendert=true;ausSync=true;save();ausSync=false;}
+      }else rev=0;
+      if(!state.people.length||(remote&&norm(state)===norm(remote)))break;
+      const p=await api('PUT',{base:rev,daten:await verschluesseln(state)});
+      if(p.status!==409){rev=p.rev;break;}
+    }
+    syncText('☁ '+new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),'Mit allen Trainern synchronisiert – Klick = jetzt abgleichen');
+    if(geaendert){
+      if(document.activeElement?.matches('input,textarea,select'))document.addEventListener('focusout',()=>render(),{once:true});
+      else render();
+    }
+  }catch(e){
+    if(e.message==='pw'){sk=null;localStorage.removeItem(SYNCPW);syncText('☁ Passwort falsch','Klicken und Team-Passwort neu eingeben');}
+    else syncText('⚠ Sync offline',e.message);
+  }finally{syncLaeuft=false;}
+}
+const syncSoon=()=>{clearTimeout(syncTimer);if(sk)syncTimer=setTimeout(sync,1500);};
+async function syncStart(pw){
+  sk=await schluessel(pw);localStorage.setItem(SYNCPW,pw);await sync();
+}
+btnSync.addEventListener('click',async()=>{
+  if(sk){sync();return;}
+  const pw=prompt('Team-Passwort (für alle Trainer gleich, mindestens ein langer Satz):');
+  if(pw)await syncStart(pw);
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
+setInterval(()=>{if(!document.hidden)sync();},30000);
+snapNeu();
+{const pw=localStorage.getItem(SYNCPW);if(pw)syncStart(pw);}
 
 render();
 })();
