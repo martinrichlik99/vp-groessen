@@ -189,6 +189,15 @@
     table.otab.fix td.c-chk::before{content:attr(data-l);font-size:12px;color:var(--muted);order:2;}
     td input[type=checkbox]{width:26px;height:26px;} td.c-size{width:auto;}
     td select.sz{min-height:40px;border-color:var(--border);}
+    .table-wrap.p{border:0;overflow:visible;} table.ptab{min-width:0;}
+    table.ptab,table.ptab tbody{display:block;width:100%;} table.ptab thead{display:none;}
+    table.ptab tr:not(.sep){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 8px;align-items:end;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;background:var(--card);}
+    table.ptab tr.coach:not(.sep){background:var(--coach);}
+    table.ptab td{display:block;width:auto;border:0;padding:0;background:transparent!important;grid-column:span 2;}
+    table.ptab td.c-name,table.ptab td.c-geb{grid-column:span 3;} table.ptab td.c-div{grid-column:span 6;} table.ptab td.c-team{grid-column:span 4;} table.ptab td.c-del{grid-column:span 2;text-align:right;}
+    table.ptab td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);margin:0 0 2px 2px;}
+    table.ptab td input,table.ptab td select{min-height:40px;border-color:var(--border);}
+    table.ptab tr.sep{display:block;margin:16px 0 8px;} table.ptab tr.sep td,table.ptab td.empty{display:block;width:auto;}
   }
   .notiz{display:block;max-width:980px;margin:0 0 18px;font-size:12px;color:var(--muted);}
   .notiz textarea{display:block;width:100%;margin-top:4px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;font:inherit;font-size:13px;resize:vertical;}
@@ -296,7 +305,7 @@ const KEY='vpGroessen';
 const DEFAULT={"teams":[{"id":"t1","name":"Pocket"},{"id":"t2","name":"Tiny"},{"id":"t3","name":"Red Rubies"},{"id":"t4","name":"Zodiac"},{"id":"t5","name":"Treasure"},{"id":"t6","name":"Guardians"},{"id":"t7","name":"Triple X"},{"id":"t8","name":"Thunder"},{"id":"t9","name":"Lady 4"},{"id":"t10","name":"Revolution"},{"id":"t11","name":"Gold Stars"},{"id":"t12","name":"Shadow"}],"people":[]};
 const APP_VERSION='1.4',APP_DATUM='2026-12-06';
 document.getElementById('ver').textContent=`Version ${APP_VERSION} · ${APP_DATUM}`;
-const FIELDS=[['tshirt','T-Shirt'],['dressOben','Dress oben'],['dressUnten','Dress unten'],['bh','Sport BH'],['schuhe','Schuhe'],['shorts','Shorts']];
+const FIELDS=[['tshirt','T-Shirt'],['dressOben','Dress oben'],['dressUnten','Dress unten'],['bh','Sport BH'],['schuhe','Schuhe'],['shorts','Shorts'],['hoodie','Hoodie']];
 const SIZES=['Y2XS','YXS','YS','YM','YL','YXL','2XS','XS','S','M','L','XL','XXL','L/XL','70','90','104','110','116','122','128','130','134','136','140','146','150','152','156','158','160','164','176','/'];
 const SHOES=['5','5,5','6','6,5','7','7,5','8','8,5','9','9,5','10','10,5','11','11,5','12','/'];
 const app=document.getElementById('app');
@@ -448,7 +457,7 @@ function renderOrder(o){
     ${fix?'':`<div class="sub">Teams auswählen:</div><div class="chips">${state.teams.map(t=>`<button class="chip" data-tteam="${esc(t.id)}" aria-pressed="${o.teams.includes(t.id)}">${esc(t.name)}</button>`).join('')}</div>`}
     <div class="summe"><span class="ges">${a.length} Stück</span>${summe(o,a).map(([g,n])=>`<span>${esc(g)} × ${n}</span>`).join('')}
       ${ohne?`<b class="warn">${ohne} ohne Größe – werden nicht bestellt</b>`:''}
-      ${fix?`<span>bezahlt ${zaehl('bez')} / ${a.length}</span><span>ausgegeben ${zaehl('aus')} / ${a.length}</span>`:''}</div>
+      ${fix?[['bez','bezahlt'],['aus','ausgegeben']].map(([k,l])=>`<span>${l} ${zaehl(k)} / ${a.length}</span><button data-allef="${k}">${zaehl(k)<a.length?'alle '+l:l+' zurücknehmen'}</button>`).join(''):''}</div>
     <label class="notiz">Bemerkung (erscheint im PDF)<textarea data-onotiz rows="2" placeholder="z. B. Farbe schwarz, Logo hinten">${esc(o.notiz)}</textarea></label>
     <div class="odet"><div>${teams.length?`<div class="table-wrap o"><table class="otab ${fix?'fix':'entw'}">
       <thead><tr>${fix?'<th>Nachname</th><th>Vorname</th><th>Größe</th><th class="c-chk">Bezahlt</th><th class="c-chk">Geliefert</th><th class="c-chk">Ausgegeben</th>':'<th class="c-chk">Bestellen</th><th>Nachname</th><th>Vorname</th><th>Größe</th><th></th>'}</tr></thead>
@@ -456,6 +465,7 @@ function renderOrder(o){
     <aside class="zl"><h3>Verlauf</h3><ol>${[...v].reverse().map(e=>`<li class="${esc(e.typ)}"><b>${esc(e.text)}</b><small>${zeitText(e.t)}</small></li>`).join('')}</ol></aside></div>`;
 }
 
+const druckBereit=async()=>{await Promise.all([...document.querySelectorAll('#druck img')].map(i=>i.decode().catch(()=>{})));print();};
 function drucken(o){
   const a=aktiv(o),s=summe(o,a),heute=datumAT(Date.now());
   const teams=[...new Map(a.map(z=>[z.teamId,z.team]))];
@@ -475,7 +485,7 @@ function drucken(o){
     <footer>Vienna Pirates Cheerleading · erstellt am ${heute}</footer>`;
   log(o,'pdf',`PDF erstellt${o.status==='entwurf'?' (Entwurf)':''} · ${a.length} Stück · ${teams.map(([,n])=>n).join(', ')} · ${s.map(([g,n])=>`${g} × ${n}`).join(', ')}`);
   save();render();
-  print();
+  druckBereit();
 }
 
 app.addEventListener('click',e=>{
@@ -501,6 +511,10 @@ app.addEventListener('click',e=>{
       if(rest<o.liste.length)log(o,'teil',`Rest geliefert (${rest} Stück)`);
       syncStatus(o);
     }
+  }
+  else if(t.matches('[data-allef]')){
+    const k=t.dataset.allef,an=o.liste.some(z=>!z[k]);
+    o.liste.forEach(z=>z[k]=an);
   }
   else if(t.matches('[data-gelalle]')){
     const tz=o.liste.filter(z=>z.teamId===t.dataset.gelalle);
@@ -567,7 +581,7 @@ function mengenliste(t){
 function druckenListen(){
   document.getElementById('druck').innerHTML=state.teams.filter(t=>lSel.has(t.id))
     .map(t=>(lArt!=='mengen'?namensliste(t):'')+(lArt!=='namen'?mengenliste(t):'')).join('');
-  print();
+  druckBereit();
 }
 
 app.addEventListener('click',e=>{
@@ -624,15 +638,15 @@ function sizeSelect(k,l,v){
 }
 
 function row(p){
-  const cells=FIELDS.map(([k,l])=>`<td class="c-size">${sizeSelect(k,l,p[k])}</td>`).join('');
+  const cells=FIELDS.map(([k,l])=>`<td class="c-size" data-l="${l}">${sizeSelect(k,l,p[k])}</td>`).join('');
   const opts=state.teams.map(t=>`<option value="${esc(t.id)}"${t.id===p.teamId?' selected':''}>${esc(t.name)}</option>`).join('');
   return `<tr data-id="${esc(p.id)}"${p.coach?' class="coach"':''}>
-    <td class="c-name"><input data-f="nach" value="${esc(teile(p.name).nach)}" aria-label="Nachname"></td>
-    <td class="c-name"><input data-f="vor" value="${esc(teile(p.name).vor)}" aria-label="Vorname"></td>
-    <td class="c-geb"><input data-f="geb" value="${esc(p.geb)}" aria-label="Geburtsdatum"></td>
+    <td class="c-name" data-l="Nachname"><input data-f="nach" value="${esc(teile(p.name).nach)}" aria-label="Nachname"></td>
+    <td class="c-name" data-l="Vorname"><input data-f="vor" value="${esc(teile(p.name).vor)}" aria-label="Vorname"></td>
+    <td class="c-geb" data-l="Geb.Datum"><input data-f="geb" value="${esc(p.geb)}" aria-label="Geburtsdatum"></td>
     ${cells}
-    <td class="c-div"><input data-f="div" value="${esc(p.div)}" aria-label="Diverses"></td>
-    <td class="c-team"><select data-f="teamId" aria-label="Team">${opts}</select></td>
+    <td class="c-div" data-l="Diverses"><input data-f="div" value="${esc(p.div)}" aria-label="Diverses"></td>
+    <td class="c-team" data-l="Team"><select data-f="teamId" aria-label="Team">${opts}</select></td>
     <td class="c-del"><button class="danger" data-del title="Löschen" aria-label="${esc(p.name)} löschen">✕</button></td>
   </tr>`;
 }
@@ -644,10 +658,10 @@ function renderTeam(team){
       <div><h2>${esc(team.name)}</h2><div class="sub" style="margin:0">${ath.length} Athlet:innen${co.length?` · ${co.length} Coaches/Betreuer`:''}</div></div>
       <div class="actions"><input id="addName" placeholder="Name eintragen (Vorname Nachname) …" aria-label="Neuer Name" autocomplete="off"><button class="primary" data-add="0">+ Athlet:in</button><button data-add="1">+ Coach/Betreuer</button></div>
     </div>
-    <div class="table-wrap"><table>
+    <div class="table-wrap p"><table class="ptab">
       <thead><tr><th>Nachname</th><th>Vorname</th><th>Geb.Datum</th>${FIELDS.map(f=>`<th>${f[1]}</th>`).join('')}<th>Diverses</th><th>Team</th><th></th></tr></thead>
-      <tbody>${ath.map(row).join('')||'<tr><td colspan="13" class="empty">Noch niemand im Team.</td></tr>'}
-      ${co.length?`<tr class="sep"><td colspan="13">Coaches &amp; Betreuer</td></tr>${co.map(row).join('')}`:''}</tbody>
+      <tbody>${ath.map(row).join('')||'<tr><td colspan="14" class="empty">Noch niemand im Team.</td></tr>'}
+      ${co.length?`<tr class="sep"><td colspan="14">Coaches &amp; Betreuer</td></tr>${co.map(row).join('')}`:''}</tbody>
     </table></div>`;
 }
 

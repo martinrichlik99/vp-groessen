@@ -19,7 +19,7 @@ export default async (req: Request) => {
   if (req.method !== "PUT") return new Response("method", { status: 405 });
   if (stored === null) {
     const r = await store.set("auth", hash, { onlyIfNew: true });
-    if (!r.modified && (await store.get("auth")) !== hash) return new Response("auth", { status: 403 });
+    if (r?.modified === false &&(await store.get("auth")) !== hash) return new Response("auth", { status: 403 });
   }
   const { base, daten } = await req.json();
   if (typeof daten !== "string" || daten.length > 4_000_000) return new Response("daten", { status: 400 });
@@ -27,7 +27,7 @@ export default async (req: Request) => {
   const rev: number = cur ? (cur.data as { rev: number }).rev : 0;
   if (base !== rev) return Response.json(cur!.data, { status: 409 });
   const res = await store.setJSON("daten", { rev: rev + 1, daten }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
-  if (!res.modified) return Response.json(await store.get("daten", { type: "json" }), { status: 409 });
+  if (res?.modified === false) return Response.json(await store.get("daten", { type: "json" }), { status: 409 });
   return Response.json({ rev: rev + 1 });
 };
 
