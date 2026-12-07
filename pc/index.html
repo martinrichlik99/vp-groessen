@@ -90,6 +90,8 @@
   .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
   .hinweis{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:var(--radius);padding:12px 16px;margin:0 0 14px;font-size:13px;}
   .hinweis p{margin:0;flex:1 1 320px;line-height:1.5;}
+  #speicherInfo{display:block;font-weight:600;margin:6px 0 10px;} #speicherInfo:empty{display:none;}
+  #speicherInfo.ok{color:#86c986;} #speicherInfo.offen{color:var(--amber);}
   tr.grp.fertig td{background:#3a1c1c;border-top-color:#e0453f;}
   .summe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px;font-size:13px;}
   .summe span{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:6px 10px;}
@@ -315,7 +317,7 @@ login();
 (function(){
 const KEY='vpGroessen';
 const DEFAULT={"teams":[{"id":"t1","name":"Pocket"},{"id":"t2","name":"Tiny"},{"id":"t3","name":"Red Rubies"},{"id":"t4","name":"Zodiac"},{"id":"t5","name":"Treasure"},{"id":"t6","name":"Guardians"},{"id":"t7","name":"Triple X"},{"id":"t8","name":"Thunder"},{"id":"t9","name":"Lady 4"},{"id":"t10","name":"Revolution"},{"id":"t11","name":"Gold Stars"},{"id":"t12","name":"Shadow"}],"people":[]};
-const APP_VERSION='1.6',APP_DATUM='2026-12-07';
+const APP_VERSION='1.7',APP_DATUM='2026-12-07';
 document.getElementById('ver').textContent=`Version ${APP_VERSION} · ${APP_DATUM}`;
 const FIELDS=[['tshirt','T-Shirt'],['dressOben','Dress oben'],['dressUnten','Dress unten'],['bh','Sport BH'],['schuhe','Schuhe'],['shorts','Shorts'],['hoodie','Hoodie']];
 const SIZES=['Y2XS','YXS','YS','YM','YL','YXL','2XS','XS','S','M','L','XL','XXL','L/XL','70','90','104','110','116','122','128','130','134','136','140','146','150','152','156','158','160','164','176','/'];
@@ -341,7 +343,7 @@ function save(){
     statusEl.textContent='⚠ Speichern fehlgeschlagen – bitte „Sicherung speichern“';
   }
   sichern();
-  if(!ausSync)syncSoon();
+  if(!ausSync){aenderung=Date.now();aenderungWo=location.hash;syncSoon();speicherInfo();}
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const nachname=n=>n.trim().split(/\s+/).pop()||'\uffff';
@@ -466,7 +468,7 @@ function renderOrder(o){
   const mitTeil=new Set(a.map(z=>z.teamId)).size>1;
   const tn=!fix&&oTeam&&tname(oTeam),seit=o.tz?.[oTeam]?.an&&zeitText(new Date(o.tz[oTeam].u).toISOString());
   const hinweis=!tn?'':o.teams.includes(oTeam)
-    ?`<div class="hinweis" role="status"><p><b>Für ${esc(tn)} ist bereits eine Bestellung aktiv:</b> ${esc(teamInfo(o,oTeam))}${seit?` · seit ${seit}`:''}.<br>Du kannst sie unten weiter bearbeiten – jede Änderung wird sofort gespeichert.</p><button class="danger" data-tweg="${esc(oTeam)}">${esc(tn)} aus der Bestellung entfernen …</button></div>`
+    ?`<div class="hinweis"><p><b>Für ${esc(tn)} ist bereits eine Bestellung aktiv:</b> ${esc(teamInfo(o,oTeam))}${seit?` · seit ${seit}`:''}.<br>Du kannst sie unten weiter bearbeiten – jede Änderung wird sofort gespeichert und an alle übertragen, ein eigener Speichern-Knopf ist nicht nötig.${SINFO}</p><button class="danger" data-tweg="${esc(oTeam)}">${esc(tn)} aus der Bestellung entfernen …</button></div>`
     :`<div class="hinweis" role="status"><p><b>${esc(tn)} ist noch nicht in dieser Bestellung.</b></p><button class="primary" data-tdazu="${esc(oTeam)}">+ ${esc(tn)} zur Bestellung hinzufügen</button></div>`;
   const leer=zeig.length||tn?'':`<div class="empty">${fix?'Team oben wählen oder „Alle Teams“.':`Team oben antippen, um seine Liste zu sehen und zu bearbeiten.${o.teams.length?' „Alle Teams“ zeigt die ganze Bestellung.':''}`}</div>`;
   const sizeSel=z=>{
@@ -503,11 +505,31 @@ function renderOrder(o){
       ${ohne?`<b class="warn">${ohne} ohne Größe – werden nicht bestellt</b>`:''}
       ${fix?[['bez','bezahlt'],['aus','ausgegeben']].map(([k,l])=>`<span>${l} ${zaehl(k)} / ${a.length}</span><button data-allef="${k}">${zaehl(k)<a.length?'alle '+l:l+' zurücknehmen'}</button>`).join(''):''}</div>
     <label class="notiz">Bemerkung (erscheint im PDF)<textarea data-onotiz rows="2" placeholder="z. B. Farbe schwarz, Logo hinten">${esc(o.notiz)}</textarea></label>
-    <div class="odet"><div>${hinweis}${leer}${zeig.length?`<div class="table-wrap o"><table class="otab ${fix?'fix':'entw'}">
+    <div class="odet"><div>${hinweis}${leer}${zeig.length&&!(tn&&o.teams.includes(oTeam))?SINFO:''}${zeig.length?`<div class="table-wrap o"><table class="otab ${fix?'fix':'entw'}">
       <thead><tr>${fix?`<th>Nachname</th><th>Vorname</th><th>Größe</th><th class="c-chk">Bezahlt</th><th class="c-chk">Geliefert</th><th class="c-chk">Ausgegeben</th></tr><tr class="alle"><th colspan="3">Alle markieren</th>${[['bez','bezahlt',''],['gel','geliefert',' disabled title="Wird automatisch gesetzt"'],['aus','ausgegeben','']].map(([k,l,x])=>`<th class="c-chk"><input type="checkbox" data-allebox="${k}"${x} aria-label="Alle ${l}"${vis.length&&vis.every(z=>k==='gel'?gel(o,z):z[k])?' checked':''}></th>`).join('')}`:'<th class="c-chk">Bestellen</th><th>Nachname</th><th>Vorname</th><th>Größe</th><th></th>'}</tr></thead>
       <tbody>${zeig.map(gruppe).join('')}</tbody></table></div>`:''}</div>
     <aside class="zl"><h3>Verlauf</h3><ol>${[...v].reverse().map(e=>`<li class="${esc(e.typ)}"><b>${esc(e.text)}</b><small>${zeitText(e.t)}${e.wer?` · ${esc(e.wer)}`:''}</small></li>`).join('')}</ol></aside></div>`;
+  speicherInfo();
 }
+
+const SINFO='<span id="speicherInfo" aria-live="polite"></span>';
+let aenderung=0,aenderungWo='',uebertragen=0,syncFehler='';
+function speicherInfo(){
+  const el=document.getElementById('speicherInfo');if(!el)return;
+  const zeit=d=>new Date(d).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),ok=sk&&uebertragen>=aenderung;
+  el.className=ok?'ok':'offen';
+  el.textContent=!aenderung||aenderungWo!==location.hash?''
+    :!sk?'✓ Auf diesem Gerät gespeichert · ⚠ Team-Sync nicht verbunden – die anderen sehen die Änderung noch nicht. Oben „☁ Team-Sync“ anklicken.'
+    :ok?`✓ Gespeichert und an alle übertragen · ${zeit(uebertragen)}`
+    :syncFehler?`⚠ Gespeichert, aber noch nicht an alle übertragen (${syncFehler}) – wird automatisch nachgeholt.`
+    :'⏳ Gespeichert · wird an alle übertragen …';
+}
+function fertigGeaendert(o,id){
+  if(!fertig(o,id))return;
+  const n=tname(id)+': ',l=(o.verlauf||[]).filter(e=>e.text.startsWith(n)).pop();
+  if(l?.text===n+'fertig gemeldet')log(o,'info',n+'nach Fertig-Meldung geändert');
+}
+const nachFertig=(o,id)=>fertig(o,id)&&(o.verlauf||[]).filter(e=>e.text.startsWith(tname(id)+': ')).pop()?.text===tname(id)+': nach Fertig-Meldung geändert';
 
 const druckBereit=async()=>{await Promise.all([...document.querySelectorAll('#druck img')].map(i=>i.decode().catch(()=>{})));print();};
 function druckSeite(o,tid){
@@ -554,7 +576,7 @@ app.addEventListener('click',e=>{
   else if(t.matches('[data-alle],[data-keine]')){
     const an=t.matches('[data-alle]'),tid=t.dataset.alle||t.dataset.keine,n=entwurfZeilen(o).filter(z=>z.teamId===tid&&z.an).length;
     if(!an&&n&&!confirm(`Bei ${tname(tid)} alle ${n} ausgewählten Personen abwählen?`))return;
-    members(tid).forEach(p=>o.wahl[p.id]={...o.wahl[p.id],an,u:Date.now()});
+    members(tid).forEach(p=>o.wahl[p.id]={...o.wahl[p.id],an,u:Date.now()});fertigGeaendert(o,tid);
   }
   else if(t.matches('[data-tnurfertig]')){
     const weg=o.teams.filter(id=>!fertig(o,id));
@@ -571,8 +593,8 @@ app.addEventListener('click',e=>{
   else if(t.matches('[data-status]')){
     if(o.status==='entwurf'){
       const ohne=entwurfZeilen(o).filter(z=>z.an&&!hatGroesse(z.gr)).length;
-      const offen=state.teams.filter(x=>o.teams.includes(x.id)&&!fertig(o,x.id)).map(x=>x.name);
-      if(!confirm(`Bestellung „${o.name}“ jetzt aufgeben?${offen.length?`\n\nNoch nicht fertig gemeldet: ${offen.join(', ')}`:''}\n\n${aktiv(o).length} Stück. Die Liste wird danach eingefroren – Teammanager können nichts mehr ändern, spätere Größenänderungen ändern diese Bestellung nicht mehr.${ohne?`\n\nAchtung: ${ohne} ausgewählte Personen ohne Größe werden nicht bestellt.`:''}`))return;
+      const offen=state.teams.filter(x=>o.teams.includes(x.id)&&!fertig(o,x.id)).map(x=>x.name),spaeter=o.teams.filter(id=>nachFertig(o,id)).map(tname);
+      if(!confirm(`Bestellung „${o.name}“ jetzt aufgeben?${offen.length?`\n\nNoch nicht fertig gemeldet: ${offen.join(', ')}`:''}${spaeter.length?`\n\nNach der Fertig-Meldung noch geändert: ${spaeter.join(', ')} – siehe Verlauf.`:''}\n\n${aktiv(o).length} Stück. Die Liste wird danach eingefroren – Teammanager können nichts mehr ändern, spätere Größenänderungen ändern diese Bestellung nicht mehr.${ohne?`\n\nAchtung: ${ohne} ausgewählte Personen ohne Größe werden nicht bestellt.`:''}`))return;
       o.liste=aktiv(o).map(({pid,name,teamId,team,coach,gr})=>({pid,name,teamId,team,coach,gr,bez:false,gel:false,aus:false}));
       delete o.wahl;o.status='bestellt';o.bestellt=tag();oTeam='';
       log(o,'bestellt',`Bestellung aufgegeben · ${o.liste.length} Stück · ${teamNamen(o).join(', ')}`);
@@ -698,7 +720,7 @@ app.addEventListener('change',e=>{
   }
   else{
     const w=o.wahl[pid]||={};
-    w.u=Date.now();
+    w.u=Date.now();fertigGeaendert(o,state.people.find(p=>p.id===pid)?.teamId);
     if(k==='an')w.an=t.checked;
     else{
       const v=t.value==='__andere'?prompt('Größe eingeben:'):t.value;
@@ -960,10 +982,10 @@ async function api(method,body){
 }
 async function sync(){
   if(syncLaeuft||!sk)return;
-  syncLaeuft=true;let geaendert=false;
+  syncLaeuft=true;let geaendert=false,fertigSync=false;const start=Date.now();
   try{
     syncText('☁ …');
-    for(let i=0;i<4;i++){
+    for(let i=0;i<4&&!fertigSync;i++){
       const r=await api('GET');
       let remote=null;
       if(r){
@@ -971,10 +993,12 @@ async function sync(){
         const neu=zusammen(state,remote);
         if(norm(neu)!==norm(state)){state=teamsErgaenzen(neu);snapNeu();geaendert=true;ausSync=true;save();ausSync=false;}
       }else rev=0;
-      if(!state.people.length||(remote&&norm(state)===norm(remote)))break;
+      if(!state.people.length||(remote&&norm(state)===norm(remote))){fertigSync=true;break;}
       const p=await api('PUT',{base:rev,daten:await verschluesseln(state)});
-      if(p.status!==409){rev=p.rev;break;}
+      if(p.status!==409){rev=p.rev;fertigSync=true;}
     }
+    if(!fertigSync)throw new Error('gleichzeitige Änderungen');
+    uebertragen=start;syncFehler='';
     syncText('☁ '+new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),'Mit allen Trainern synchronisiert – Klick = jetzt abgleichen');
     if(geaendert){
       if(document.activeElement?.matches('input,textarea,select'))document.addEventListener('focusout',()=>render(),{once:true});
@@ -982,8 +1006,8 @@ async function sync(){
     }
   }catch(e){
     if(e.message==='pw'){sk=null;localStorage.removeItem(SYNCPW);syncText('☁ Passwort falsch','Klicken und Team-Passwort neu eingeben');}
-    else syncText('⚠ Sync offline',e.message);
-  }finally{syncLaeuft=false;}
+    else{syncFehler=e.message==='Failed to fetch'?'keine Verbindung':e.message;syncText('⚠ Sync offline',e.message);}
+  }finally{syncLaeuft=false;speicherInfo();if(aenderung>start)syncSoon();}
 }
 const syncSoon=()=>{clearTimeout(syncTimer);if(sk)syncTimer=setTimeout(sync,1500);};
 async function syncStart(pw){
