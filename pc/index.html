@@ -85,7 +85,11 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;}
   .chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);}
   .chip[data-oteam][aria-pressed="true"]{background:#383838;border-color:var(--text);}
-  .chip.fertig{background:var(--red);border-color:var(--red);color:#fff;} .chip.fertig[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px #fff inset;}
+  .chip.drin{background:#4a1818;border-color:var(--red);}
+  .chip.fertig{background:var(--red);border-color:var(--red);color:#fff;} .chip[data-oteam][aria-pressed="true"].drin{background:#4a1818;border-color:#fff;box-shadow:0 0 0 2px #fff inset;} .chip[data-oteam][aria-pressed="true"].fertig{background:var(--red);}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .hinweis{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:var(--radius);padding:12px 16px;margin:0 0 14px;font-size:13px;}
+  .hinweis p{margin:0;flex:1 1 320px;line-height:1.5;}
   tr.grp.fertig td{background:#3a1c1c;border-top-color:#e0453f;}
   .summe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px;font-size:13px;}
   .summe span{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:6px 10px;}
@@ -133,6 +137,7 @@
     #druck .sum td:last-child,#druck .pt td:last-child{font-weight:800;}
     #druck tfoot td{background:var(--red);color:#fff;font-weight:800;border:none;}
     #druck footer{margin-top:28px;font-size:10px;color:#888;border-top:1px solid #ddd;padding-top:6px;}
+    #druck .bseite{break-after:page;} #druck .bseite:last-child{break-after:auto;}
     #druck .seite{break-after:page;}
     #druck .seite:last-child{break-after:auto;}
     #druck .seite .dk img{width:52px;height:52px;}
@@ -214,6 +219,7 @@
 <header class="topbar">
   <div class="brand" id="home" tabindex="0">Vienna <span>Pirates</span> · Größen</div>
   <div id="status"></div>
+  <button id="btnIch" title="Dein Name erscheint im Verlauf – klicken zum Ändern"></button>
   <button id="btnSync" title="Mit allen Trainern synchronisieren">☁ Team-Sync</button>
   <button id="btnOrdner" title="Sicherung automatisch in einen Ordner schreiben (Chrome/Edge)">Ordner verbinden</button>
   <button id="btnExport">Sicherung speichern</button>
@@ -309,7 +315,7 @@ login();
 (function(){
 const KEY='vpGroessen';
 const DEFAULT={"teams":[{"id":"t1","name":"Pocket"},{"id":"t2","name":"Tiny"},{"id":"t3","name":"Red Rubies"},{"id":"t4","name":"Zodiac"},{"id":"t5","name":"Treasure"},{"id":"t6","name":"Guardians"},{"id":"t7","name":"Triple X"},{"id":"t8","name":"Thunder"},{"id":"t9","name":"Lady 4"},{"id":"t10","name":"Revolution"},{"id":"t11","name":"Gold Stars"},{"id":"t12","name":"Shadow"}],"people":[]};
-const APP_VERSION='1.4',APP_DATUM='2026-12-06';
+const APP_VERSION='1.6',APP_DATUM='2026-12-07';
 document.getElementById('ver').textContent=`Version ${APP_VERSION} · ${APP_DATUM}`;
 const FIELDS=[['tshirt','T-Shirt'],['dressOben','Dress oben'],['dressUnten','Dress unten'],['bh','Sport BH'],['schuhe','Schuhe'],['shorts','Shorts'],['hoodie','Hoodie']];
 const SIZES=['Y2XS','YXS','YS','YM','YL','YXL','2XS','XS','S','M','L','XL','XXL','L/XL','70','90','104','110','116','122','128','130','134','136','140','146','150','152','156','158','160','164','176','/'];
@@ -348,7 +354,16 @@ const ART=Object.fromEntries(FIELDS);
 const STATUS={entwurf:'Entwurf',bestellt:'Bestellt',teil:'Teilweise geliefert',geliefert:'Geliefert'};
 const datumAT=d=>new Date(d).toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit',year:'numeric'});
 const zeitText=t=>t.length===10?datumAT(t):new Date(t).toLocaleString('de-AT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-const log=(o,typ,text)=>(o.verlauf||=[]).push({t:new Date().toISOString(),typ,text});
+const NAMEKEY='vpName',btnIch=document.getElementById('btnIch');
+let ich='';try{ich=localStorage.getItem(NAMEKEY)||'';}catch(e){}
+function ichFragen(){
+  const n=prompt(ich?'Dein Name (erscheint im Verlauf):':'Wer bist du? Bitte Vorname und Team eingeben, z. B. „Anna (Pocket)“.\n\nDer Name erscheint im Verlauf bei allem, was du änderst. Er wird nur auf diesem Gerät gemerkt.',ich);
+  if(n?.trim()){ich=n.trim().slice(0,40);try{localStorage.setItem(NAMEKEY,ich);}catch(e){}}
+  ichText();
+}
+const ichText=()=>btnIch.textContent=ich?`👤 ${ich}`:'👤 Wer bist du?';
+btnIch.addEventListener('click',ichFragen);
+const log=(o,typ,text)=>(o.verlauf||=[]).push({t:new Date().toISOString(),typ,text,...(ich&&{wer:ich})});
 const verlauf=o=>o.verlauf||=[['angelegt','Bestellung angelegt',o.angelegt],o.bestellt&&['bestellt','Bestellt',o.bestellt],o.geliefert&&['geliefert','Vollständig geliefert',o.geliefert]].filter(Boolean).map(([typ,text,t])=>({t,typ,text}));
 const gel=(o,z)=>z.gel??o.status==='geliefert';
 function syncStatus(o){
@@ -395,9 +410,20 @@ function summe(o,rows){
 }
 const summeText=(o,rows)=>summe(o,rows).map(([g,n])=>`${esc(g)} × ${n}`).join(' · ');
 
-let oFilter='alle',oTeam='';
+let oFilter='alle',oTeam=null;
 const zset=(z,k,v)=>{z[k]=v;z.u=Date.now();};
 const fertig=(o,id)=>!!o.fertig?.[id]?.ok;
+const tname=id=>state.teams.find(x=>x.id===id)?.name??id;
+const teamInfo=(o,id)=>{const ta=aktiv(o).filter(z=>z.teamId===id);return `${ta.length} Stück${ta.length?` (${summe(o,ta).map(([g,n])=>`${g} × ${n}`).join(', ')})`:''} · ${fertig(o,id)?'fertig gemeldet':'noch nicht fertig gemeldet'}`;};
+const feld=(o,k)=>(o.fu||={})[k]=Date.now();
+function alleSetzen(o,tz,k,an,wo){
+  const l={bez:'bezahlt',aus:'ausgegeben'}[k],n=tz.filter(z=>!!z[k]!==an).length;
+  if(!an&&n&&!confirm(`Bei ${n} Person${n===1?'':'en'}${wo?` (${wo})`:''} „${l}“ zurücknehmen?\n\nDiese Häkchen sind danach weg.`))return false;
+  tz.forEach(z=>zset(z,k,an));
+  if(n)log(o,'info',`${wo||'Alle Teams'}: ${n}× ${l} ${an?'markiert':'zurückgenommen'}`);
+  return true;
+}
+const teamSetzen=(o,id,an)=>{o.teams=an?[...o.teams,id]:o.teams.filter(x=>x!==id);(o.tz||={})[id]={an,u:Date.now()};log(o,'info',`${tname(id)} ${an?'zur Bestellung hinzugefügt':`aus der Bestellung entfernt`}`);};
 const FILTER=[['alle','Alle'],['entwurf','Entwurf'],['unterwegs','Unterwegs'],['geliefert','Geliefert']];
 const passt=(o,f)=>f==='alle'||(f==='unterwegs'?o.status==='bestellt'||o.status==='teil':o.status===f);
 const teamNamen=o=>o.liste?[...new Set(o.liste.map(z=>z.team))]:state.teams.filter(t=>o.teams.includes(t.id)).map(t=>t.name);
@@ -432,9 +458,17 @@ function renderOrder(o){
   const fix=!!o.liste,L=zeilen(o),a=aktiv(o),v=verlauf(o);
   const ohne=fix?0:L.filter(z=>z.an&&!hatGroesse(z.gr)).length;
   const teams=fix?[...new Map(L.map(z=>[z.teamId,z.team]))]:state.teams.filter(t=>o.teams.includes(t.id)).map(t=>[t.id,t.name]);
-  if(oTeam&&!teams.some(([id])=>id===oTeam))oTeam='';
+  const chipTeams=fix?teams:state.teams.map(t=>[t.id,t.name]);
+  if(oTeam&&!chipTeams.some(([id])=>id===oTeam))oTeam=null;
+  const zeig=oTeam===null&&!(fix&&teams.length===1)?[]:teams.filter(([id])=>!oTeam||id===oTeam);
   const vis=a.filter(z=>!oTeam||z.teamId===oTeam),zaehl=k=>a.filter(z=>z[k]).length,g=gelAnz(o),nfertig=teams.filter(([id])=>fertig(o,id)).length;
-  const knopf={entwurf:'Als bestellt markieren',bestellt:'Alles als geliefert markieren',teil:'Rest als geliefert markieren'}[o.status];
+  const knopf={entwurf:'Bestellung aufgeben',bestellt:'Alles als geliefert markieren',teil:'Rest als geliefert markieren'}[o.status];
+  const mitTeil=new Set(a.map(z=>z.teamId)).size>1;
+  const tn=!fix&&oTeam&&tname(oTeam),seit=o.tz?.[oTeam]?.an&&zeitText(new Date(o.tz[oTeam].u).toISOString());
+  const hinweis=!tn?'':o.teams.includes(oTeam)
+    ?`<div class="hinweis" role="status"><p><b>Für ${esc(tn)} ist bereits eine Bestellung aktiv:</b> ${esc(teamInfo(o,oTeam))}${seit?` · seit ${seit}`:''}.<br>Du kannst sie unten weiter bearbeiten – jede Änderung wird sofort gespeichert.</p><button class="danger" data-tweg="${esc(oTeam)}">${esc(tn)} aus der Bestellung entfernen …</button></div>`
+    :`<div class="hinweis" role="status"><p><b>${esc(tn)} ist noch nicht in dieser Bestellung.</b></p><button class="primary" data-tdazu="${esc(oTeam)}">+ ${esc(tn)} zur Bestellung hinzufügen</button></div>`;
+  const leer=zeig.length||tn?'':`<div class="empty">${fix?'Team oben wählen oder „Alle Teams“.':`Team oben antippen, um seine Liste zu sehen und zu bearbeiten.${o.teams.length?' „Alle Teams“ zeigt die ganze Bestellung.':''}`}</div>`;
   const sizeSel=z=>{
     const opts=['',...(o.artikel==='schuhe'?SHOES:SIZES)];
     if(z.gr&&!opts.includes(z.gr))opts.push(z.gr);
@@ -455,7 +489,7 @@ function renderOrder(o){
       <button data-orders>← Alle Bestellungen</button>
       <div><input class="oname" data-oname value="${esc(o.name)}" aria-label="Name der Bestellung">
         <div class="sub" style="margin:2px 0 0">${esc(ART[o.artikel])} · ${teams.length} Team${teams.length===1?'':'s'}</div></div>
-      <div class="actions"><button data-druck${a.length?'':' disabled'}>${oTeam?'PDF dieses Team':'PDF Gesamt'}</button>${knopf?`<button class="primary" data-status${a.length?'':' disabled'}>${knopf}</button>`:''}<button class="danger" data-odel>Löschen</button></div>
+      <div class="actions">${mitTeil?'<button data-druckalle>Alle PDFs (Gesamt + je Team)</button>':''}<button data-druck${vis.length?'':' disabled'}>${oTeam?'PDF dieses Team':'PDF Gesamt'}</button>${knopf?`<button class="primary" data-status${a.length?'':' disabled'}>${knopf}</button>`:''}<button class="danger" data-odel>Löschen</button></div>
     </div>
     <dl class="facts">
       <div><dt>Status</dt><dd><span class="badge ${o.status}">${STATUS[o.status]}</span></dd></div>
@@ -464,24 +498,23 @@ function renderOrder(o){
       <div><dt>Erwartete Lieferung</dt><dd><input type="date" data-oerw value="${esc(o.erwartet)}" aria-label="Erwartete Lieferung">${ueberfaellig(o)?'<span class="warn">überfällig</span>':''}</dd></div>
       <div><dt>Geliefert</dt><dd>${fix?`${g} / ${a.length}`:'–'}</dd></div>
     </dl>
-    ${fix?'':`<div class="sub">Teams in dieser Bestellung (antippen = hinzufügen / entfernen):</div><div class="chips">${state.teams.map(t=>`<button class="chip" data-tteam="${esc(t.id)}" aria-pressed="${o.teams.includes(t.id)}">${esc(t.name)}</button>`).join('')}${o.teams.length?`<button data-tkeine>alle entfernen</button>`:''}${o.teams.some(id=>fertig(o,id))&&o.teams.some(id=>!fertig(o,id))?`<button data-tnurfertig>nur fertige Teams behalten</button>`:''}</div>`}
+    ${fix&&teams.length<2?'':`<div class="sub">${fix?'Ansicht':'Team antippen = Liste ansehen und bearbeiten · rot = schon in dieser Bestellung · ✓ = fertig gemeldet'}</div><div class="chips" aria-label="Team-Ansicht">${(fix?teams.length>1:o.teams.length)?`<button class="chip" data-oteam="" aria-pressed="${oTeam===''}">Alle Teams</button>`:''}${chipTeams.map(([id,n])=>{const drin=!fix&&o.teams.includes(id),f=!fix&&fertig(o,id);return `<button class="chip${drin?' drin':''}${drin&&f?' fertig':''}" data-oteam="${esc(id)}" aria-pressed="${oTeam===id}">${esc(n)}${drin&&f?' ✓':''}${drin?`<span class="vh"> – in der Bestellung${f?', fertig gemeldet':''}</span>`:''}</button>`;}).join('')}${!fix&&o.teams.some(id=>fertig(o,id))&&o.teams.some(id=>!fertig(o,id))?`<button data-tnurfertig>nur fertige Teams behalten …</button>`:''}</div>`}
     <div class="summe"><span class="ges">${a.length} Stück</span>${fix?'':`<span>Teams fertig ${nfertig} / ${teams.length}</span>`}${summe(o,a).map(([g,n])=>`<span>${esc(g)} × ${n}</span>`).join('')}
       ${ohne?`<b class="warn">${ohne} ohne Größe – werden nicht bestellt</b>`:''}
       ${fix?[['bez','bezahlt'],['aus','ausgegeben']].map(([k,l])=>`<span>${l} ${zaehl(k)} / ${a.length}</span><button data-allef="${k}">${zaehl(k)<a.length?'alle '+l:l+' zurücknehmen'}</button>`).join(''):''}</div>
-    ${teams.length>1?`<div class="chips" aria-label="Ansicht"><button class="chip" data-oteam="" aria-pressed="${!oTeam}">Alle Teams</button>${teams.map(([id,n])=>`<button class="chip${!fix&&fertig(o,id)?' fertig':''}" data-oteam="${esc(id)}" aria-pressed="${oTeam===id}">${esc(n)}${fix?'':fertig(o,id)?' ✓':''}</button>`).join('')}</div>`:''}
     <label class="notiz">Bemerkung (erscheint im PDF)<textarea data-onotiz rows="2" placeholder="z. B. Farbe schwarz, Logo hinten">${esc(o.notiz)}</textarea></label>
-    <div class="odet"><div>${teams.length?`<div class="table-wrap o"><table class="otab ${fix?'fix':'entw'}">
+    <div class="odet"><div>${hinweis}${leer}${zeig.length?`<div class="table-wrap o"><table class="otab ${fix?'fix':'entw'}">
       <thead><tr>${fix?`<th>Nachname</th><th>Vorname</th><th>Größe</th><th class="c-chk">Bezahlt</th><th class="c-chk">Geliefert</th><th class="c-chk">Ausgegeben</th></tr><tr class="alle"><th colspan="3">Alle markieren</th>${[['bez','bezahlt',''],['gel','geliefert',' disabled title="Wird automatisch gesetzt"'],['aus','ausgegeben','']].map(([k,l,x])=>`<th class="c-chk"><input type="checkbox" data-allebox="${k}"${x} aria-label="Alle ${l}"${vis.length&&vis.every(z=>k==='gel'?gel(o,z):z[k])?' checked':''}></th>`).join('')}`:'<th class="c-chk">Bestellen</th><th>Nachname</th><th>Vorname</th><th>Größe</th><th></th>'}</tr></thead>
-      <tbody>${teams.filter(([id])=>!oTeam||id===oTeam).map(gruppe).join('')}</tbody></table></div>`:'<div class="empty">Noch kein Team ausgewählt.</div>'}</div>
-    <aside class="zl"><h3>Verlauf</h3><ol>${[...v].reverse().map(e=>`<li class="${esc(e.typ)}"><b>${esc(e.text)}</b><small>${zeitText(e.t)}</small></li>`).join('')}</ol></aside></div>`;
+      <tbody>${zeig.map(gruppe).join('')}</tbody></table></div>`:''}</div>
+    <aside class="zl"><h3>Verlauf</h3><ol>${[...v].reverse().map(e=>`<li class="${esc(e.typ)}"><b>${esc(e.text)}</b><small>${zeitText(e.t)}${e.wer?` · ${esc(e.wer)}`:''}</small></li>`).join('')}</ol></aside></div>`;
 }
 
 const druckBereit=async()=>{await Promise.all([...document.querySelectorAll('#druck img')].map(i=>i.decode().catch(()=>{})));print();};
-function drucken(o){
-  const a=aktiv(o).filter(z=>!oTeam||z.teamId===oTeam),s=summe(o,a),heute=datumAT(Date.now());
+function druckSeite(o,tid){
+  const a=aktiv(o).filter(z=>!tid||z.teamId===tid),s=summe(o,a),heute=datumAT(Date.now());
   const teams=[...new Map(a.map(z=>[z.teamId,z.team]))];
   const anz=(tid,g)=>a.filter(z=>z.teamId===tid&&(g===undefined||z.gr===g)).length;
-  document.getElementById('druck').innerHTML=`<div class="dk"><img src="vp-logo-icon.png" alt=""><div><small>Vienna Pirates Cheerleading</small><h1>Bestellung</h1></div></div>
+  return `<section class="bseite"><div class="dk"><img src="vp-logo-icon.png" alt=""><div><small>Vienna Pirates Cheerleading</small><h1>Bestellung</h1></div></div>
     <dl class="dinfo"><div><dt>Bestellung</dt><dd>${esc(o.name)}</dd></div><div><dt>Artikel</dt><dd>${esc(ART[o.artikel])}</dd></div>
       <div><dt>Team${teams.length>1?'s':''}</dt><dd>${esc(teams.map(([,n])=>n).join(', '))}</dd></div><div><dt>Datum</dt><dd>${heute}</dd></div><div><dt>Stück gesamt</dt><dd>${a.length}</dd></div></dl>
     ${o.notiz?`<div class="dnotiz"><b>Bemerkung</b><p>${esc(o.notiz)}</p></div>`:''}
@@ -493,8 +526,13 @@ function drucken(o){
     <table class="pt"><thead><tr><th>Größe</th>${teams.map(([,n])=>`<th>${esc(n)}</th>`).join('')}<th>Gesamt</th></tr></thead>
       <tbody>${s.map(([g,n])=>`<tr><td>${esc(g)}</td>${teams.map(([id])=>`<td>${anz(id,g)||''}</td>`).join('')}<td>${n}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td>Gesamt</td>${teams.map(([id])=>`<td>${anz(id)}</td>`).join('')}<td>${a.length}</td></tr></tfoot></table>`:''}
-    <footer>Vienna Pirates Cheerleading · erstellt am ${heute}</footer>`;
-  log(o,'pdf',`PDF erstellt${o.status==='entwurf'?' (Entwurf)':''} · ${a.length} Stück · ${teams.map(([,n])=>n).join(', ')} · ${s.map(([g,n])=>`${g} × ${n}`).join(', ')}`);
+    <footer>Vienna Pirates Cheerleading · erstellt am ${heute}</footer></section>`;
+}
+function drucken(o,alle){
+  const a=aktiv(o),ids=[...new Set(a.map(z=>z.teamId))],tids=alle&&ids.length>1?['',...ids]:[oTeam||''];
+  document.getElementById('druck').innerHTML=tids.map(t=>druckSeite(o,t)).join('');
+  const b=a.filter(z=>!tids[0]||z.teamId===tids[0]),s=summe(o,b);
+  log(o,'pdf',`${tids.length>1?`Alle PDFs erstellt (Gesamt + ${ids.length} Teams)`:'PDF erstellt'}${o.status==='entwurf'?' (Entwurf)':''} · ${b.length} Stück · ${teamNamen({liste:b}).join(', ')} · ${s.map(([g,n])=>`${g} × ${n}`).join(', ')}`);
   save();render();
   druckBereit();
 }
@@ -502,25 +540,45 @@ function drucken(o){
 app.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.matches('[data-orders]')){location.hash='b';return;}
-  if(t.matches('[data-order]')){oTeam='';location.hash='b='+t.dataset.order;return;}
+  if(t.matches('[data-order]')){oTeam=null;location.hash='b='+t.dataset.order;return;}
   if(t.matches('[data-neu]')){neueBestellung();return;}
   if(t.matches('[data-ofilter]')){oFilter=t.dataset.ofilter;renderOrders();return;}
   const o=orders().find(x=>x.id===location.hash.slice(3));if(!o)return;
   if(t.matches('[data-oteam]')){oTeam=t.dataset.oteam;render();return;}
-  if(t.matches('[data-tteam]')){const id=t.dataset.tteam;o.teams=o.teams.includes(id)?o.teams.filter(x=>x!==id):[...o.teams,id];}
-  else if(t.matches('[data-alle],[data-keine]')){const an=t.matches('[data-alle]'),tid=t.dataset.alle||t.dataset.keine;members(tid).forEach(p=>o.wahl[p.id]={...o.wahl[p.id],an,u:Date.now()});}
-  else if(t.matches('[data-tkeine]'))o.teams=[];
-  else if(t.matches('[data-tnurfertig]'))o.teams=o.teams.filter(id=>fertig(o,id));
-  else if(t.matches('[data-tfertig]')){const id=t.dataset.tfertig,ok=!fertig(o,id);(o.fertig||={})[id]={ok,u:Date.now()};log(o,'info',`${state.teams.find(x=>x.id===id).name}: ${ok?'fertig gemeldet':'Meldung zurückgenommen'}`);}
+  if(t.matches('[data-tdazu]')){teamSetzen(o,t.dataset.tdazu,true);statusEl.textContent=`${tname(t.dataset.tdazu)} zur Bestellung hinzugefügt`;}
+  else if(t.matches('[data-tweg]')){
+    const id=t.dataset.tweg,n=tname(id);
+    if(!confirm(`${n} wirklich aus der Bestellung „${o.name}“ entfernen?\n\nAktuell: ${teamInfo(o,id)}.\n\nDie Auswahl bleibt gespeichert – wird ${n} wieder hinzugefügt, ist sie wieder da.`))return;
+    teamSetzen(o,id,false);
+  }
+  else if(t.matches('[data-alle],[data-keine]')){
+    const an=t.matches('[data-alle]'),tid=t.dataset.alle||t.dataset.keine,n=entwurfZeilen(o).filter(z=>z.teamId===tid&&z.an).length;
+    if(!an&&n&&!confirm(`Bei ${tname(tid)} alle ${n} ausgewählten Personen abwählen?`))return;
+    members(tid).forEach(p=>o.wahl[p.id]={...o.wahl[p.id],an,u:Date.now()});
+  }
+  else if(t.matches('[data-tnurfertig]')){
+    const weg=o.teams.filter(id=>!fertig(o,id));
+    if(!confirm(`Diese Teams sind noch nicht fertig gemeldet und werden aus der Bestellung entfernt:\n\n${weg.map(id=>`${tname(id)}: ${teamInfo(o,id)}`).join('\n')}\n\nFortfahren?`))return;
+    weg.forEach(id=>teamSetzen(o,id,false));
+  }
+  else if(t.matches('[data-tfertig]')){
+    const id=t.dataset.tfertig,ok=!fertig(o,id);
+    if(!ok&&!confirm(`Fertig-Meldung von ${tname(id)} zurücknehmen?`))return;
+    (o.fertig||={})[id]={ok,u:Date.now()};log(o,'info',`${tname(id)}: ${ok?'fertig gemeldet':'Meldung zurückgenommen'}`);
+  }
   else if(t.matches('[data-druck]')){drucken(o);return;}
+  else if(t.matches('[data-druckalle]')){drucken(o,true);return;}
   else if(t.matches('[data-status]')){
     if(o.status==='entwurf'){
       const ohne=entwurfZeilen(o).filter(z=>z.an&&!hatGroesse(z.gr)).length;
       const offen=state.teams.filter(x=>o.teams.includes(x.id)&&!fertig(o,x.id)).map(x=>x.name);
-      if(!confirm(`„${o.name}“ als bestellt markieren?${offen.length?`\n\nNoch nicht fertig gemeldet: ${offen.join(', ')}`:''}\n\n${aktiv(o).length} Stück. Die Liste wird danach eingefroren – spätere Größenänderungen ändern diese Bestellung nicht mehr.${ohne?`\n\nAchtung: ${ohne} ausgewählte Personen ohne Größe werden nicht bestellt.`:''}`))return;
+      if(!confirm(`Bestellung „${o.name}“ jetzt aufgeben?${offen.length?`\n\nNoch nicht fertig gemeldet: ${offen.join(', ')}`:''}\n\n${aktiv(o).length} Stück. Die Liste wird danach eingefroren – Teammanager können nichts mehr ändern, spätere Größenänderungen ändern diese Bestellung nicht mehr.${ohne?`\n\nAchtung: ${ohne} ausgewählte Personen ohne Größe werden nicht bestellt.`:''}`))return;
       o.liste=aktiv(o).map(({pid,name,teamId,team,coach,gr})=>({pid,name,teamId,team,coach,gr,bez:false,gel:false,aus:false}));
-      delete o.wahl;o.status='bestellt';o.bestellt=tag();
-      log(o,'bestellt',`Bestellt · ${o.liste.length} Stück · ${teamNamen(o).join(', ')}`);
+      delete o.wahl;o.status='bestellt';o.bestellt=tag();oTeam='';
+      log(o,'bestellt',`Bestellung aufgegeben · ${o.liste.length} Stück · ${teamNamen(o).join(', ')}`);
+      save();render();
+      if(confirm(`Bestellung aufgegeben.\n\nJetzt ${teamNamen(o).length>1?'alle PDFs drucken (Gesamt + je Team eine Seite)':'das PDF drucken'}?`))drucken(o,true);
+      return;
     }else{
       const rest=o.liste.filter(z=>!gel(o,z)).length;
       o.liste.forEach(z=>zset(z,'gel',true));
@@ -529,8 +587,8 @@ app.addEventListener('click',e=>{
     }
   }
   else if(t.matches('[data-allef]')){
-    const k=t.dataset.allef,tz=o.liste.filter(z=>!t.dataset.tid||z.teamId===t.dataset.tid),an=tz.some(z=>!z[k]);
-    tz.forEach(z=>zset(z,k,an));
+    const k=t.dataset.allef,tz=o.liste.filter(z=>!t.dataset.tid||z.teamId===t.dataset.tid);
+    if(!alleSetzen(o,tz,k,tz.some(z=>!z[k]),t.dataset.tid&&tname(t.dataset.tid)))return;
   }
   else if(t.matches('[data-gelalle]')){
     const tz=o.liste.filter(z=>z.teamId===t.dataset.gelalle);
@@ -539,7 +597,8 @@ app.addEventListener('click',e=>{
     log(o,'teil',`${tz[0].team} komplett geliefert (${tz.length} Stück)`);syncStatus(o);
   }
   else if(t.matches('[data-odel]')){
-    if(!confirm(`Bestellung „${o.name}“ wirklich löschen?`))return;
+    const tn=teamNamen(o);
+    if(!confirm(`Bestellung „${o.name}“ wirklich löschen – für alle Teams?\n\n${STATUS[o.status]} · ${aktiv(o).length} Stück${tn.length?` · ${tn.length} Team${tn.length===1?'':'s'}: ${tn.join(', ')}`:''}\n\nDas kann nur über eine Sicherung rückgängig gemacht werden.`))return;
     state.orders=orders().filter(x=>x!==o);save();location.hash='b';return;
   }
   else return;
@@ -618,16 +677,16 @@ function neueBestellung(){
   if(!name){inp.focus();return;}
   const o={id:neueId('b'),name,artikel:document.getElementById('oArt').value,status:'entwurf',angelegt:tag(),teams:[],wahl:{}};
   log(o,'angelegt','Bestellung angelegt');
-  orders().push(o);oTeam='';save();location.hash='b='+o.id;
+  orders().push(o);oTeam=null;save();location.hash='b='+o.id;
 }
 
 app.addEventListener('change',e=>{
   const t=e.target,o=orders().find(x=>x.id===location.hash.slice(3));
   if(!o||!(t.dataset.o||'allebox' in t.dataset||'oname' in t.dataset||'onotiz' in t.dataset||'oerw' in t.dataset))return;
-  if('allebox' in t.dataset){o.liste.filter(z=>!oTeam||z.teamId===oTeam).forEach(z=>zset(z,t.dataset.allebox,t.checked));save();render();return;}
-  if('oname' in t.dataset){o.name=t.value.trim()||o.name;save();return;}
-  if('onotiz' in t.dataset){o.notiz=t.value.trim();save();return;}
-  if('oerw' in t.dataset){o.erwartet=t.value;if(t.value)log(o,'info',`Erwartete Lieferung: ${datumAT(t.value)}`);save();render();return;}
+  if('allebox' in t.dataset){if(alleSetzen(o,o.liste.filter(z=>!oTeam||z.teamId===oTeam),t.dataset.allebox,t.checked,oTeam&&tname(oTeam)))save();render();return;}
+  if('oname' in t.dataset){o.name=t.value.trim()||o.name;feld(o,'name');save();return;}
+  if('onotiz' in t.dataset){o.notiz=t.value.trim();feld(o,'notiz');save();return;}
+  if('oerw' in t.dataset){o.erwartet=t.value;feld(o,'erwartet');if(t.value)log(o,'info',`Erwartete Lieferung: ${datumAT(t.value)}`);save();render();return;}
   const pid=t.closest('tr').dataset.pid,k=t.dataset.o;
   if(o.liste){
     const z=o.liste.find(z=>z.pid===pid);
@@ -855,6 +914,12 @@ function zusammen(a,b){
     const w=!a.liste!==!b.liste?(a.liste?a:b):(b.u||0)>(a.u||0)?b:a,r={...w,u:Math.max(a.u||0,b.u||0)};
     if(!w.liste&&(a.wahl||b.wahl))r.wahl=fein(a.wahl,b.wahl);
     if(a.fertig||b.fertig)r.fertig=fein(a.fertig,b.fertig);
+    if(a.verlauf||b.verlauf)r.verlauf=[...new Map([...(a.verlauf||[]),...(b.verlauf||[])].map(e=>[e.t+e.typ+e.text,e])).values()].sort((x,y)=>x.t<y.t?-1:x.t>y.t?1:0);
+    if(a.fu||b.fu){
+      const fu=(x,k)=>x.fu?.[k]||0;r.fu={};
+      for(const k of ['name','notiz','erwartet']){const q=fu(a,k)>fu(b,k)?a:fu(b,k)>fu(a,k)?b:w;r[k]=q[k];if(fu(q,k))r.fu[k]=fu(q,k);}
+    }
+    if(a.tz||b.tz){r.tz=fein(a.tz,b.tz);r.teams=[...new Set([...a.teams,...b.teams,...Object.keys(r.tz)])].filter(id=>r.tz[id]?r.tz[id].an:w.teams.includes(id));}
     if(a.liste&&b.liste){const pid=l=>Object.fromEntries(l.map(z=>[z.pid,z]));const m=fein(pid(a.liste),pid(b.liste));r.liste=[...w.liste.map(z=>m[z.pid]),...Object.values(m).filter(z=>!w.liste.some(x=>x.pid===z.pid))];}
     return r;
   };
@@ -935,6 +1000,7 @@ snapNeu();
 {const pw=localStorage.getItem(SYNCPW);if(pw)syncStart(pw);}
 
 render();
+ichText();if(!ich)setTimeout(ichFragen,300);
 })();
 </script>
 </body>
